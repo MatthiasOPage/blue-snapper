@@ -252,14 +252,43 @@ h3 { font-size: clamp(22px, 1.9vw, 30px); letter-spacing: -.03em; line-height: 1
 @media (max-width: 900px) { .cmp-wrap { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .cmp-t .opt { display: none; } .cmp-t td, .cmp-t th { padding: 8px 9px; } .cmp-panel .panel { height: clamp(260px, 76vw, 380px); } }
 
-.profiles-wrap { margin-top: clamp(80px, 12vh, 140px); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
-.profiles-wrap .panel { height: clamp(380px, 52vh, 560px); }
-.player { display: flex; align-items: center; gap: 14px; margin-top: 26px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--ink2); }
-.player .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; flex: 1; }
-.player .months i { height: 3px; background: var(--line2); border-radius: 2px; transition: background .3s; }
-.player .months i.on { background: var(--amber); }
-.player .mo { color: var(--amber); min-width: 3.2em; }
-@media (max-width: 900px) { .profiles-wrap { grid-template-columns: 1fr; } }
+.smap-panel { aspect-ratio: 360 / 134; max-height: 74vh; }
+.smap-panel canvas { touch-action: pan-y; cursor: default; user-select: none; -webkit-user-select: none; }
+.smap-tip { position: absolute; z-index: 3; left: 0; top: 0; min-width: 190px; max-width: 280px; padding: 10px 12px; border: 1px solid var(--line2); border-radius: 8px; background: rgba(8,12,18,.94); font: 400 12px/1.55 var(--mono); color: var(--ink2); pointer-events: none; opacity: 0; transition: opacity .15s; }
+.smap-tip.on { opacity: 1; }
+.smap-tip .pg { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink3); }
+.smap-tip .st { font: 600 14px/1.35 var(--sans); color: var(--ink); margin: 2px 0 4px; }
+.smap-tip .lb { color: var(--ink); margin-top: 2px; }
+.smap-tip .li, .smap-info .li { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.smap-tip .li span, .smap-info .li span { color: var(--ink3); }
+.smap-tip .hn, .smap-info .hn { color: var(--ink3); margin-top: 4px; }
+.smap-zoom { position: absolute; z-index: 2; right: 12px; bottom: 14px; display: flex; flex-direction: column; gap: 4px; }
+.smap-zoom button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--line2); border-radius: 6px; background: rgba(8,12,18,.86); color: var(--ink); font: 500 17px/1 var(--sans); cursor: pointer; }
+.smap-zoom button svg { width: 13px; height: 13px; }
+.smap-zoom button:hover:not(:disabled) { border-color: var(--ink3); }
+.smap-zoom button:disabled { opacity: .35; cursor: default; }
+.subhead { margin-top: clamp(100px, 15vh, 170px); margin-bottom: clamp(32px, 5vh, 56px); }
+.subsec { margin-top: clamp(120px, 18vh, 200px); }
+.smap-info { display: none; }
+@media (max-width: 640px) {
+  .smap-panel { aspect-ratio: auto; height: clamp(280px, 84vw, 360px); }
+  .smap-tip { display: none; }
+  .smap-zoom button { width: 36px; height: 36px; font-size: 19px; }
+  .smap-info { display: block; min-height: 8.2em; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: 400 11.5px/1.55 var(--mono); color: var(--ink3); }
+  .smap-info.on { color: var(--ink2); border-color: var(--line2); }
+  .smap-info .pg { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink3); }
+  .smap-info .st { font: 600 14px/1.35 var(--sans); color: var(--ink); margin: 2px 0 3px; }
+  .smap-info .lb { color: var(--ink); margin-top: 2px; }
+}
+.cast-panel { margin-top: 14px; height: clamp(380px, 52vh, 560px); }
+.cast-panel + .trio { margin-top: clamp(56px, 8vh, 96px); }
+.lbl .dia { display: inline-block; width: 7px; height: 7px; margin: 0 9px 1px 1px; background: #fff; transform: rotate(45deg); box-shadow: 0 0 0 1.5px #04060a; }
+.cast-mo { display: flex; align-items: center; gap: 10px; }
+.cast-mo .mo { color: var(--amber); min-width: 2.6em; }
+.cast-mo .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; width: 108px; }
+.cast-mo .months i { height: 3px; background: var(--line2); border-radius: 2px; transition: background .3s; }
+.cast-mo .months i.on { background: var(--amber); }
+@media (max-width: 640px) { .cast-panel { height: clamp(420px, 118vw, 520px); } .cast-mo .months { width: 72px; } }
 
 /* ------------------------------------------------------------------ climate */
 .fullbleed { position: relative; height: clamp(420px, 70vh, 780px); margin-top: 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; background: #03050a; }

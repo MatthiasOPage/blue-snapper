@@ -231,9 +231,16 @@
     add(vwr, wrapScene, prog);
   }
   add($('#cmp'), SC.Compare($('#cmp'), { table: $('#cmp-table'), facts: $('#cmp-facts'), legend: $('#cmp-leg') }), () => 0);
+  // recording-site map (acoustics)
+  if ($('#smap')) {
+    const SM = D.sites, nNo = SM.no_position.length;
+    $('#smap-n').textContent = ` · ${SM.sites.length} with a position · ${SM.programs} programs`;
+    $('#smap-nopos').textContent = nNo ? `${nNo} site${nNo > 1 ? 's' : ''} with no stated position not shown` : '';
+    add($('#smap'), SC.SiteMap($('#smap'), { tip: $('#smap-tip'), info: $('#smap-info'), zoom: $('#smap-zoom') }), () => 0);
+  }
   const ocs = $('[data-scene="ocean"]');
   add(ocs, SC.Ocean($('#oc-map'), $('#oc-sec'), $('#oc-km')), pinProg(ocs));
-  add($('#profiles'), SC.Profiles($('#profiles'), { mo: $('#pr-mo'), months: $('#pr-months'), facts: $('#pr-facts') }), () => 0);
+  add($('#profiles'), SC.Profiles($('#profiles'), { mo: $('#pr-mo'), months: $('#pr-months') }), () => 0);
   add($('[data-scene="flow"]'), SC.Flow($('#flow')), () => 0);
   add($('#sea'), SC.Sea($('#sea')), () => 0);
   const trk = $('[data-scene="track"]');

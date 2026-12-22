@@ -680,9 +680,14 @@
       if (z == null || Math.abs(z - axMed) > 120 || !(bottomAt(dist[j]) > 3000)) return;
       const d = Math.abs(dist[j] / total - 0.4); if (d < best) { best = d; AXJ = j; }
     });
+    const CJ = D.profile.section_j;                     // the cast: the transect sample the profiles below are read at
     const stIdx = S.pts.map(([la, lo]) => { let b = 0, bd = 1e9; S.lat.forEach((l, i) => { const d = Math.hypot(l - la, S.lon[i] - lo); if (d < bd) { bd = d; b = i; } }); return b; });
     Relief.ready.then(() => { ready = true; buildMap(); });
     function mapXY(lat, lon) { return [(lon - view.lonW) * view.s * view.k, (view.latN - lat) * view.s]; }
+    function diamond(c, x, y, r) {                      // the cast's marker (white, dark outline)
+      c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); c.closePath();
+      c.lineWidth = 1.5; c.strokeStyle = '#04060a'; c.stroke(); c.fillStyle = '#fff'; c.fill();
+    }
     function buildMap() {
       if (!ready || !mw) return;
       const latc = 34.8, k = Math.cos(latc * D2R), lonSpan = mw > 700 ? 66 : 54, s = mw / (lonSpan * k);
@@ -750,6 +755,12 @@
         if (lx < 8 || lx + w > mw - 8) { lx = clamp(x - w / 2, 8, mw - 8 - w); ly = y + 16; }
         mctx.fillText(txt, lx, Math.max(44, ly));
       });
+      if (CJ != null && CJ <= n) {                        // cast: white diamond, label above right (the station's is below)
+        const [cx, cy] = mapXY(S.lat[CJ], S.lon[CJ]);
+        diamond(mctx, cx, cy, 5);
+        mctx.font = font(10.5, 500, true); mctx.fillStyle = C.ink; mctx.textAlign = 'left'; mctx.textBaseline = 'bottom';
+        mctx.fillText('CAST', cx + 8, cy - 6);
+      }
       const [hx, hy] = mapXY(S.lat[n], S.lon[n]);
       mctx.fillStyle = '#fff'; mctx.beginPath(); mctx.arc(hx, hy, 3.5, 0, TAU); mctx.fill();
       mctx.strokeStyle = 'rgba(255,255,255,.5)'; mctx.beginPath(); mctx.arc(hx, hy, 9, 0, TAU); mctx.stroke();
@@ -786,6 +797,16 @@
         sctx.textAlign = al; sctx.textBaseline = 'bottom';
         sctx.fillText(txt, ax, pl.y - 6 - row * 14);
       });
+      // the cast: a line from the surface to the seabed with a diamond and its label at the top
+      if (CJ != null && dist[CJ] / total <= f + 0.002) {
+        const x = Math.round(pl.x + dist[CJ] / total * pl.w) + 0.5, yb = pl.y + clamp(D.profile.bottom_m / ZMAX, 0, 1) * pl.h;
+        sctx.strokeStyle = 'rgba(4,6,10,.7)'; sctx.lineWidth = 3; sctx.beginPath(); sctx.moveTo(x, pl.y + 8); sctx.lineTo(x, yb); sctx.stroke();
+        sctx.strokeStyle = '#fff'; sctx.lineWidth = 1.2; sctx.beginPath(); sctx.moveTo(x, pl.y + 8); sctx.lineTo(x, yb); sctx.stroke();
+        diamond(sctx, x, pl.y + 8, 5);
+        sctx.font = font(10.5, 500, true); const tw = sctx.measureText('CAST').width;
+        sctx.fillStyle = 'rgba(4,6,10,.72)'; sctx.fillRect(x + 9, pl.y + 1, tw + 10, 15);
+        sctx.fillStyle = C.ink; sctx.textAlign = 'left'; sctx.textBaseline = 'middle'; sctx.fillText('CAST', x + 14, pl.y + 9);
+      }
       // reveal front
       if (f < 1) { sctx.fillStyle = C.amber; sctx.fillRect(X - 1, pl.y, 2, pl.h); }
       // colorbar
@@ -850,8 +871,6 @@
     const MO = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
     if (ui.months) ui.months.innerHTML = MO.map(() => '<i></i>').join('');
     const ticks = ui.months ? [...ui.months.children] : [];
-    const m = P.metrics;
-    if (ui.facts) ui.facts.innerHTML = `<div>Annual mean · 32° N 64° W</div><div>Mixed layer <span>${fmt(m.mixed_layer_depth_m, 0)} m</span></div><div>Channel axis <span>${fmt(m.axis_depth_m)} m · ${m.axis_speed_m_s.toFixed(1)} m/s</span></div><div>Critical depth <span>${fmt(m.critical_depth_m)} m</span></div><div>Seabed <span>${fmt(m.bottom_depth_m)} m</span></div>`;
     let W = 0, H = 0, dpr = 1, lastM = -1, clock = 0;
     return {
       resize() { ({ W, H, dpr } = fit(cv)); },
@@ -861,12 +880,12 @@
         const shown = a > 0.5 ? m1 : m0;
         if (shown !== lastM) { lastM = shown; if (ui.mo) ui.mo.textContent = MO[shown]; ticks.forEach((el, i) => el.classList.toggle('on', i === shown)); }
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-        const gap = W < 560 ? 14 : 26, top = 48, left = 46, bottom = 34;
+        const gap = W < 560 ? 14 : 26, top = 48, left = 46, bottom = 34, lab = 24;   // lab: room for the panel's labels
         const cols = W < 560 ? 2 : 4, rows = cols === 2 ? 2 : 1;
-        const pw = (W - left - gap * (cols - 1) - 14) / cols, ph = (H - top * rows - bottom * rows - 10 * (rows - 1)) / rows;
+        const pw = (W - left - gap * (cols - 1) - 14) / cols, ph = (H - lab - top * rows - bottom * rows - 10 * (rows - 1)) / rows;
         plots.forEach((pp, i) => {
           const cx = i % cols, cy = Math.floor(i / cols);
-          const x0 = left + cx * (pw + gap), y0 = top + cy * (ph + top + bottom + 10);
+          const x0 = left + cx * (pw + gap), y0 = lab + top + cy * (ph + top + bottom + 10);
           const X = v => x0 + (v - pp.r[0]) / (pp.r[1] - pp.r[0]) * pw, Y = z => y0 + z / ZM * ph;
           ctx.strokeStyle = C.line; ctx.lineWidth = 1;
           for (let z = 0; z <= ZM; z += 500) { ctx.beginPath(); ctx.moveTo(x0, Y(z)); ctx.lineTo(x0 + pw, Y(z)); ctx.stroke(); }
@@ -899,6 +918,230 @@
         let ci = 0; ctx.font = font(W < 560 ? 9 : 10, 400, true);
         while (ci < cap.length - 1 && ctx.measureText(cap[ci]).width > W - 20) ci++;
         ctx.fillText(cap[ci], W < 560 ? 10 : left, H - 6);
+      }
+    };
+  }
+
+  /* ================================================================ recording sites (acoustics world map) */
+  function SiteMap(cv, ui) {
+    const ctx = cv.getContext('2d'), SM = D.sites, bg = document.createElement('canvas');
+    // the 0.1° shaded relief of this map's window (stays sharp zoomed in); the 0.5° globe grid paints a stand-in until it loads
+    const RL = SM.relief, rimg = RL ? img(RL.img) : null; let rok = false;
+    if (rimg) rimg.onload = () => { rok = true; dirty = true; };
+    // equirectangular; the seam in the empty stretch between the Indian Ocean and the western Pacific
+    const LON_W = -255, LAT_N = 72, LAT_S = -62;
+    const P = SM.sites.map(q => ({ ...q, lw: q.lo >= LON_W + 360 ? q.lo - 360 : q.lo, m: q.n + q.k }));
+    // world coordinates u, v = map pixels at zoom 1; the view = zoom z around the world point (ux, vy) at the panel center
+    let W = 0, H = 0, dpr = 1, s0 = 1, WW = 0, HH = 0, built = false, clock = -1, dirty = true;
+    let z = 1, ux = 0, vy = 0, ZMAX = 8, tgt = null, zc = -1, cl = [], hov = null, lastVk = '';
+    const pts = new Map(); let gest = null;
+    const small = () => W < 640;
+    const R = m => (small() ? 0.85 : 1) * (2.6 + 0.07 * Math.sqrt(m));
+    const RC = c => c.ids.length > 1 ? Math.max(R(c.m), small() ? 8 : 7.5) : R(c.m);    // merged points fit their count
+    const X = u => (u - ux) * z + W / 2, Y = v => (v - vy) * z + H / 2;
+    const fitView = (z1, u, v) => [WW * z1 <= W ? WW / 2 : clamp(u, W / (2 * z1), WW - W / (2 * z1)),
+      HH * z1 <= H ? HH / 2 : clamp(v, H / (2 * z1), HH - H / (2 * z1))];
+    const pannable = () => WW * z > W + 1 || HH * z > H + 1;
+    function build() {
+      if (W < 2 || H < 2) { built = false; return; }
+      s0 = Math.max(W / 360, H / (LAT_N - LAT_S)); WW = 360 * s0; HH = (LAT_N - LAT_S) * s0;
+      ZMAX = clamp(60 / s0, 8, 26);                                     // 60 px per degree at most (6 px per 0.1° relief cell); sites
+                                                                        // closer than that (a few km) stay one point that lists them
+      P.forEach(q => { q.u = (q.lw - LON_W) * s0; q.v = (LAT_N - q.la) * s0; });
+      z = 1; tgt = null; [ux, vy] = fitView(1, (-100 - LON_W) * s0, HH / 2);   // narrow screens: start on North America
+      const sc = Math.min(1, 1400 / WW), w = Math.round(WW * sc), h = Math.round(HH * sc);
+      bg.width = w; bg.height = h;
+      Relief.paint(bg.getContext('2d'), w, h, (x, y) => [LAT_N - y / sc / s0, LON_W + x / sc / s0], 0.8);
+      zc = -1; hov = null; built = true; dirty = true;
+    }
+    Relief.ready.then(() => { if (W) build(); });
+    // pins that touch merge into one point (sum of their items, count of sites inside), the most overlapping pair first
+    function cluster() {
+      zc = z;
+      const C = P.map((q, i) => ({ ids: [i], u: q.u, v: q.v, m: q.m }));
+      for (;;) {
+        let best = null, bo = 0;
+        for (let a = 0; a < C.length; a++) for (let b = a + 1; b < C.length; b++) {
+          const o = RC(C[a]) + RC(C[b]) + 1 - Math.hypot(C[a].u - C[b].u, C[a].v - C[b].v) * z;
+          if (o > bo) { bo = o; best = [a, b]; }
+        }
+        if (!best) break;
+        const [a, b] = best, ids = C[a].ids.concat(C[b].ids);
+        C[a] = { ids, u: ids.reduce((s, i) => s + P[i].u, 0) / ids.length, v: ids.reduce((s, i) => s + P[i].v, 0) / ids.length, m: C[a].m + C[b].m };
+        C.splice(b, 1);
+      }
+      C.forEach(c => { c.key = c.ids.slice().sort((a, b) => a - b).join(','); });
+      cl = C.sort((a, b) => b.m - a.m);                                 // big first, small drawn on top
+      if (hov && !cl.some(c => c.key === hov.key)) show(null);
+    }
+    function go(z1, u, v) { z1 = clamp(z1, 1, ZMAX); const [a, b] = fitView(z1, u, v); tgt = { z: z1, u: a, v: b }; if (REDUCED) { z = z1; ux = a; vy = b; tgt = null; } dirty = true; }
+    function zoomAt(f, ax, ay, now) {                                    // keep the world point under (ax, ay) in place
+      const b = tgt || { z, u: ux, v: vy }, z1 = clamp(b.z * f, 1, ZMAX);
+      const wu = (ax - W / 2) / b.z + b.u, wv = (ay - H / 2) / b.z + b.v;
+      if (now) { z = z1; [ux, vy] = fitView(z1, wu - (ax - W / 2) / z1, wv - (ay - H / 2) / z1); tgt = null; dirty = true; }
+      else go(z1, wu - (ax - W / 2) / z1, wv - (ay - H / 2) / z1);
+    }
+    function zoomInto(c) {                                              // far enough that the merged sites come apart
+      const us = c.ids.map(i => P[i].u), vs = c.ids.map(i => P[i].v);
+      const sp = Math.max(Math.max(...us) - Math.min(...us), Math.max(...vs) - Math.min(...vs), 1e-6);
+      go(Math.max(z * 2, Math.min(0.45 * Math.min(W, H) / sp, z * 6)), (Math.max(...us) + Math.min(...us)) / 2, (Math.max(...vs) + Math.min(...vs)) / 2);
+    }
+    function hit(x, y, touch) {                                          // the point whose edge is nearest the pointer
+      let best = null, bs = 1e9;
+      cl.forEach(c => { const r = RC(c), d = Math.hypot(X(c.u) - x, Y(c.v) - y); if (d <= r + (touch ? 12 : 5) && d - r < bs) { bs = d - r; best = c; } });
+      return best;
+    }
+    const HINT = 'Tap a site for details.';
+    const items = (n, k) => [n ? `${fmt(n)} clip${n > 1 ? 's' : ''}` : '', k ? `${fmt(k)} soundscape sample${k > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
+    function card(c, touch) {
+      if (c.ids.length === 1) {
+        const q = P[c.ids[0]], yrs = q.y ? (q.y[0] === q.y[1] ? `${q.y[0]}` : `${q.y[0]}–${q.y[1]}`) : '';
+        return `<div class="pg">${q.p}</div><div class="st">${q.s}</div><div>${items(q.n, q.k)}</div>` +
+          `<div>${[yrs, `${q.d} deployment${q.d > 1 ? 's' : ''}`].filter(Boolean).join(' · ')}</div>` + (q.top.length ? `<div class="lb">${q.top.join(', ')}</div>` : '');
+      }
+      const ss = c.ids.map(i => P[i]).sort((a, b) => b.m - a.m), N = 5;
+      return `<div class="pg">${ss.length} sites</div><div>${items(ss.reduce((s, q) => s + q.n, 0), ss.reduce((s, q) => s + q.k, 0))}</div>` +
+        ss.slice(0, N).map(q => `<div class="li">${q.s}<span> · ${q.p}</span></div>`).join('') + (ss.length > N ? `<div class="li"><span>and ${ss.length - N} more</span></div>` : '') +
+        (z < ZMAX - 0.01 ? `<div class="hn">${touch ? 'Tap' : 'Click'} to zoom in</div>` : '');
+    }
+    // phones: the details go in a card under the map; wider screens: a readout beside the point
+    const narrow = () => ui.info && getComputedStyle(ui.info).display !== 'none';
+    function show(c, touch) {
+      if ((c && c.key) === (hov && hov.key)) return; hov = c; dirty = true;
+      if (narrow()) { ui.info.innerHTML = c ? card(c, true) : HINT; ui.info.classList.toggle('on', !!c); if (ui.tip) ui.tip.classList.remove('on'); return; }
+      const tip = ui.tip; if (!tip) return;
+      if (!c) { tip.classList.remove('on'); return; }
+      tip.innerHTML = card(c, touch);
+      // right, left, below or above the point: the first that fits in the panel without covering it
+      const px = X(c.u), py = Y(c.v), tw = tip.offsetWidth || 220, th = tip.offsetHeight || 90, g = RC(c) + 10;
+      const yc = clamp(py - th / 2, 6, H - th - 6), xc = clamp(px - tw / 2, 6, W - tw - 6);
+      const cand = [[px + g, yc], [px - g - tw, yc], [xc, py + g], [xc, py - g - th]];
+      const fits = ([x, y]) => x >= 6 && x + tw <= W - 6 && y >= 6 && y + th <= H - 6 && (x >= px + g - 1 || x + tw <= px - g + 1 || y >= py + g - 1 || y + th <= py - g + 1);
+      const [lx, ly] = cand.find(fits) || [xc, py > H / 2 ? 6 : H - th - 6];
+      tip.style.left = `${lx}px`; tip.style.top = `${ly}px`; tip.classList.add('on');
+    }
+    function tap(x, y, touch) {
+      const c = hit(x, y, touch);
+      if (c && c.ids.length > 1 && z < ZMAX - 0.01) { show(null); zoomInto(c); return; }
+      show(c, touch);
+    }
+    // pointer: drag pans, two fingers pinch, a tap picks; Ctrl + wheel (a trackpad pinch) zooms; a plain wheel scrolls the page
+    const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.addEventListener('pointerdown', e => {
+      const [x, y] = pos(e); pts.set(e.pointerId, [x, y]); tgt = null;
+      try { cv.setPointerCapture(e.pointerId); } catch (_) { /* not supported */ }
+      if (pts.size === 1) gest = { kind: 'drag', x, y, u: ux, v: vy, moved: false };
+      else if (pts.size === 2) {
+        const [a, b] = [...pts.values()], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        gest = { kind: 'pinch', d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z, wu: (mx - W / 2) / z + ux, wv: (my - H / 2) / z + vy };
+      }
+    });
+    cv.addEventListener('pointermove', e => {
+      const [x, y] = pos(e);
+      if (!pts.has(e.pointerId)) {                                       // mouse hover
+        if (e.pointerType === 'mouse') { const c = hit(x, y, false); show(c, false); cv.style.cursor = c ? 'pointer' : pannable() ? 'grab' : 'default'; }
+        return;
+      }
+      pts.set(e.pointerId, [x, y]);
+      if (gest && gest.kind === 'pinch' && pts.size >= 2) {
+        const [a, b] = [...pts.values()], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        z = clamp(gest.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / gest.d, 1, ZMAX);
+        [ux, vy] = fitView(z, gest.wu - (mx - W / 2) / z, gest.wv - (my - H / 2) / z); dirty = true; show(null);
+      } else if (gest && gest.kind === 'drag') {
+        const dx = x - gest.x, dy = y - gest.y;
+        if (!gest.moved && Math.hypot(dx, dy) > 5) gest.moved = true;
+        if (gest.moved && pannable()) { [ux, vy] = fitView(z, gest.u - dx / z, gest.v - dy / z); dirty = true; show(null); cv.style.cursor = 'grabbing'; }
+      }
+    });
+    const lift = e => {
+      const had = pts.delete(e.pointerId); if (!had) return;
+      if (e.type === 'pointerup' && gest && gest.kind === 'drag' && !gest.moved && pts.size === 0) { const [x, y] = pos(e); tap(x, y, e.pointerType !== 'mouse'); }
+      if (pts.size === 1) { const [p] = [...pts.values()]; gest = { kind: 'drag', x: p[0], y: p[1], u: ux, v: vy, moved: true }; }
+      else if (!pts.size) { gest = null; if (e.pointerType === 'mouse') cv.style.cursor = pannable() ? 'grab' : 'default'; }
+    };
+    cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+    cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !pts.size) show(null); });
+    cv.addEventListener('dblclick', e => { const [x, y] = pos(e); if (!hit(x, y, false)) zoomAt(2, x, y); });
+    cv.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); const [x, y] = pos(e); zoomAt(Math.exp(-e.deltaY * 0.01), x, y, true); show(null); }, { passive: false });
+    const btn = k => ui.zoom && ui.zoom.querySelector(`[data-z="${k}"]`);
+    if (ui.zoom) {
+      btn('in').addEventListener('click', () => { show(null); zoomAt(2, W / 2, H / 2); });
+      btn('out').addEventListener('click', () => { show(null); zoomAt(0.5, W / 2, H / 2); });
+      btn('home').addEventListener('click', () => { show(null); go(1, (-100 - LON_W) * s0, HH / 2); });
+    }
+    function legend() {
+      const ph = small(), vals = ph ? [100, 10000] : [100, 1000, 10000], x0 = 16, yb = H - 14;
+      ctx.font = font(10, 400, true);
+      const rs = vals.map(v => R(v)), rc = ph ? 8 : 7.5, rr = Math.max(...rs, rc), cy = yb - rr - 2;
+      const lab = 'merged sites', wSizes = vals.reduce((s, v, i) => s + 2 * rs[i] + 6 + ctx.measureText(fmt(v)).width + 14, 0);
+      const boxW = wSizes + 10 + 2 * rc + 6 + ctx.measureText(lab).width + 12, boxH = rr * 2 + 26;
+      ctx.fillStyle = 'rgba(4,6,10,.72)'; ctx.fillRect(x0 - 8, yb - boxH, boxW, boxH + 6);
+      ctx.fillStyle = C.ink3; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('Items per site', x0, yb - boxH + 5);
+      let x = x0; ctx.textBaseline = 'middle';
+      vals.forEach((v, i) => {
+        const r = rs[i];
+        ctx.strokeStyle = C.amber; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x + r, cy, r, 0, TAU); ctx.stroke();
+        ctx.fillStyle = C.ink2; ctx.fillText(fmt(v), x + 2 * r + 6, cy);
+        x += 2 * r + 6 + ctx.measureText(fmt(v)).width + 14;
+      });
+      x += 10; mark(x + rc, cy, rc, 3, 1);
+      ctx.font = font(10, 400, true); ctx.fillStyle = C.ink2; ctx.textAlign = 'left'; ctx.fillText(lab, x + 2 * rc + 6, cy);
+    }
+    function mark(x, y, r, n, a, on) {                                   // a site (n = 1) or merged sites with their count
+      if (n > 1) { ctx.strokeStyle = `rgba(255,181,71,${0.45 * a})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, TAU); ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(x, y, r + 1.5, 0, TAU); ctx.fillStyle = 'rgba(4,6,10,.85)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = on ? '#ffd28a' : 'rgba(255,181,71,.9)'; ctx.fill();
+      if (n > 1 && r >= 6) { ctx.font = font(r >= 10 ? 11 : 10, 700, true); ctx.fillStyle = '#04060a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(n), x, y + 0.5); }
+    }
+    return {
+      resize() {                                                        // rebuild only on a real size change (keeps the zoom and pan)
+        const w0 = W, h0 = H; ({ W, H, dpr } = fit(cv));
+        if (ui.info && !hov) ui.info.innerHTML = HINT;
+        if (Relief.rgb && (!built || Math.abs(W - w0) > 0.5 || Math.abs(H - h0) > 0.5)) build(); else dirty = true;
+      },
+      frame(t, dt) {
+        if (clock < 0) clock = 0; else clock += REDUCED ? 99 : dt;
+        if (tgt) {                                                      // eased zoom / pan toward the target view
+          const k = 1 - Math.exp(-dt * 12);
+          z = Math.exp(lerp(Math.log(z), Math.log(tgt.z), k)); ux = lerp(ux, tgt.u, k); vy = lerp(vy, tgt.v, k);
+          if (Math.abs(Math.log(z / tgt.z)) < 0.002 && Math.abs(ux - tgt.u) * z < 0.3 && Math.abs(vy - tgt.v) * z < 0.3) { z = tgt.z; ux = tgt.u; vy = tgt.v; tgt = null; }
+          [ux, vy] = fitView(z, ux, vy); dirty = true;
+        }
+        const vk = `${z.toFixed(4)} ${ux.toFixed(2)} ${vy.toFixed(2)}`;
+        if (vk !== lastVk) {
+          lastVk = vk; dirty = true;
+          if (ui.zoom) { btn('in').disabled = z >= ZMAX - 0.01; btn('out').disabled = btn('home').disabled = z <= 1.001; }
+          const ta = z > 1.02 ? 'none' : 'pan-y'; if (cv.style.touchAction !== ta) cv.style.touchAction = ta;
+        }
+        if (!built) return;
+        if (zc < 0 || Math.abs(z - zc) > 1e-4) cluster();
+        if (clock >= 3 && !dirty) return;
+        dirty = false;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+        ctx.imageSmoothingQuality = 'high';
+        const src = rok ? rimg : bg.width ? bg : null;
+        if (src) {                                                      // the visible part of the relief image
+          const kx = (rok ? rimg.naturalWidth : bg.width) / WW, ky = (rok ? rimg.naturalHeight : bg.height) / HH;
+          const u0 = Math.max(0, ux - W / (2 * z)), u1 = Math.min(WW, ux + W / (2 * z)), v0 = Math.max(0, vy - H / (2 * z)), v1 = Math.min(HH, vy + H / (2 * z));
+          ctx.drawImage(src, u0 * kx, v0 * ky, (u1 - u0) * kx, (v1 - v0) * ky, X(u0), Y(v0), (u1 - u0) * z, (v1 - v0) * z);
+        }
+        cl.forEach(c => {
+          const x = X(c.u), y = Y(c.v), r0 = RC(c); if (x < -r0 - 6 || x > W + r0 + 6 || y < -r0 - 6 || y > H + r0 + 6) return;
+          const t0 = 0.2 + c.u / WW * 1.3, a = REDUCED ? 1 : eOut(clamp((clock - t0) / 0.35, 0, 1)); if (a <= 0) return;
+          const rp = clamp((clock - t0) / 0.9, 0, 1);                         // ripple as the point lands
+          if (!REDUCED && rp > 0 && rp < 1) { ctx.strokeStyle = `rgba(255,181,71,${0.55 * (1 - rp)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, r0 * a + rp * 16, 0, TAU); ctx.stroke(); }
+          mark(x, y, r0 * a, c.ids.length, a, hov && hov.key === c.key);
+        });
+        if (hov) { const x = X(hov.u), y = Y(hov.v); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, RC(hov) + (hov.ids.length > 1 ? 6 : 4), 0, TAU); ctx.stroke(); }
+        legend();
+        if (WW * z > W + 1 && (z > 1.02 || small())) {                 // where the view is, when the map is wider than the panel
+          const bw = W * W / (WW * z), bx = (ux - W / (2 * z)) / WW * W;
+          ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(0, H - 3, W, 3); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(bx, H - 3, bw, 3);
+        }
+        if (HH * z > H + 1 && z > 1.02) {
+          const bh = H * H / (HH * z), by = (vy - H / (2 * z)) / HH * H;
+          ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(W - 3, 0, 3, H); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(W - 3, by, 3, bh);
+        }
       }
     };
   }
@@ -1311,5 +1554,5 @@
     };
   }
 
-  window.BS_SCENES = { Globe, Viewer, Compare, Ocean, Profiles, Flow, Sea, Track, Acomms, Region, Relief };
+  window.BS_SCENES = { Globe, SiteMap, Viewer, Compare, Ocean, Profiles, Flow, Sea, Track, Acomms, Region, Relief };
 })();

@@ -20,7 +20,6 @@
     <a class="brand" href="#top" aria-label="Blue Snapper, back to top"><img src="img/icon.svg" alt="">Blue Snapper</a>
     <ul>
       <li><a href="#acoustics">Acoustics</a></li>
-      <li><a href="#tracks">Tracks</a></li>
       <li><a href="#simulation">Simulation</a></li>
       <li><a href="#ocean">Ocean</a></li>
       <li><a href="#climate">Climate</a></li>
@@ -70,9 +69,22 @@
   <div class="wrap chapter-head">
     <div>
       <p class="eyebrow reveal"><b>01</b><span class="ln"></span>Acoustics</p>
-      <h2 data-split>Every sound, at full resolution.</h2>
+      <h2 data-split>Know where the data comes from.</h2>
     </div>
     <p class="lede reveal">Ships, sonar, explosions, whales and fish from 16 recording programs, plus a simulated set. Each clip is stored at its native sample rate as lossless FLAC, with a sidecar that says where and when it was recorded, how it was labeled and how it was calibrated.</p>
+  </div>
+
+  <div class="wrap">
+    <div class="panel smap-panel"><canvas id="smap" role="img" aria-label="World map of the recording sites with a stated position, each drawn by the number of clips and soundscape samples it holds."></canvas>
+      <div class="lbl">Recording sites<span class="x" id="smap-n"></span></div><div class="lbl r x" id="smap-nopos"></div>
+      <div class="smap-zoom" id="smap-zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button><button type="button" data-z="home" aria-label="Whole map"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+      <div class="smap-tip" id="smap-tip" role="status"></div></div>
+    <div class="smap-info" id="smap-info" aria-live="polite"></div>
+  </div>
+
+  <div class="wrap subhead">
+    <p class="eyebrow reveal"><b>↳</b><span class="ln"></span>Data Viewer</p>
+    <h3 class="reveal" style="font-size:clamp(30px,2.8vw,46px)">Every sound, at full resolution.</h3>
   </div>
 
   <div class="wrap story" data-scene="viewer">
@@ -139,14 +151,12 @@
       <div class="reveal" style="--d:180ms"><span class="ix">IMPORT</span><h3>Bring your own recordings.</h3><p>WAV, FLAC, MP3 and raw files, event tables, calibration curves and true recording rates, into libraries of your own.</p></div>
     </div>
   </div>
-</section>
 
-<!-- ================================================================ 02 tracks -->
-<section class="chapter" id="tracks">
-  <div class="wrap chapter-head">
+  <!-- tracks: a subsection of acoustics -->
+  <div class="wrap chapter-head subsec" id="tracks">
     <div>
-      <p class="eyebrow reveal"><b>02</b><span class="ln"></span>Tracks</p>
-      <h2 data-split>Know where the sound came from.</h2>
+      <p class="eyebrow reveal"><b>↳</b><span class="ln"></span>Tracks</p>
+      <h3 class="reveal" style="font-size:clamp(30px,2.8vw,46px)">Range, bearing and closest approach.</h3>
     </div>
     <p class="lede reveal">AIS and simulated tracks are linked to the clips they pass: range, slant range, range rate, bearing and closest point of approach on the clip’s own time axis, and an expected bearing-time record that follows the audio as it plays.</p>
   </div>
@@ -169,11 +179,11 @@
   </div>
 </section>
 
-<!-- ================================================================ 03 simulation -->
+<!-- ================================================================ 02 simulation -->
 <section class="chapter" id="simulation">
   <div class="wrap chapter-head">
     <div>
-      <p class="eyebrow reveal"><b>03</b><span class="ln"></span>Simulated signals</p>
+      <p class="eyebrow reveal"><b>02</b><span class="ln"></span>Simulated signals</p>
       <h2 data-split>Synthetic, and labeled as synthetic.</h2>
     </div>
     <p class="lede reveal">315 simulated scenarios fill the gaps real recordings can’t: acoustic modems, sonar pulses, channel probes, and small boats and underwater vehicles passing at a known distance, propagated at 13 modeled sites from 8 m to 5,296 m deep. Each carries its ground truth and a red modeled flag, and one switch leaves them all out.</p>
@@ -202,11 +212,11 @@
   </div>
 </section>
 
-<!-- ================================================================ 04 ocean -->
+<!-- ================================================================ 03 ocean -->
 <section class="chapter" id="ocean">
   <div class="wrap chapter-head">
     <div>
-      <p class="eyebrow reveal"><b>04</b><span class="ln"></span>Ocean physical data</p>
+      <p class="eyebrow reveal"><b>03</b><span class="ln"></span>Ocean physical data</p>
       <h2 data-split>The water column, measured.</h2>
     </div>
     <p class="lede reveal">Place a point, a transect or an area anywhere on Earth. Blue Snapper answers with depth, sound speed, temperature, salinity, density, seabed type, sediment thickness, the magnetic field and vessel traffic, each read at its dataset’s native resolution.</p>
@@ -222,30 +232,23 @@
   </div>
 
   <div class="wrap">
+    <div class="panel cast-panel"><canvas id="profiles" role="img" aria-label="Four depth profiles at the cast on the transect east of Bermuda: sound speed, temperature, salinity and density, animating through the months."></canvas>
+      <div class="lbl"><i class="dia"></i>Cast<span class="x"> · water column, World Ocean Atlas 2023 monthly</span></div>
+      <div class="lbl r cast-mo" aria-hidden="true"><span class="mo" id="pr-mo">JAN</span><span class="months" id="pr-months"></span></div></div>
+
     <div class="trio">
       <div class="reveal"><span class="ix">SITE REPORT</span><h3>Every value, with its method.</h3><p>One report for a point, a transect station or an area, with the method and the source on every row and derived quantities marked as derived.</p></div>
       <div class="reveal" style="--d:90ms"><span class="ix">TRANSECT VIEW</span><h3>One distance axis.</h3><p>Depth, sound speed, seabed, magnetic field, vessel traffic and acoustic recorders stacked along the line you drew.</p></div>
       <div class="reveal" style="--d:180ms"><span class="ix">3D</span><h3>The seafloor, in context.</h3><p>Relief with the focused layer draped over it, a sound-speed curtain along the transect and recorders at their stated depths.</p></div>
     </div>
-
-    <div class="profiles-wrap">
-      <div>
-        <p class="eyebrow reveal"><b>↳</b><span class="ln"></span>Water-column profiles</p>
-        <h3 class="reveal" style="font-size:clamp(30px,2.8vw,46px)">Bermuda, month by month.</h3>
-        <p class="lede reveal" style="font-size:17px;margin-top:18px">Sound speed, temperature, salinity and density side by side, with linked zoom. The month player steps through the climatology: watch summer heat build near the surface and the winter mixed layer deepen.</p>
-        <div class="player reveal" aria-hidden="true"><span class="mo" id="pr-mo">JAN</span><span class="months" id="pr-months"></span></div>
-        <div class="facts reveal" id="pr-facts"></div>
-      </div>
-      <div class="panel"><canvas id="profiles" role="img" aria-label="Four depth profiles at Bermuda: sound speed, temperature, salinity and density, animating through the months."></canvas></div>
-    </div>
   </div>
 </section>
 
-<!-- ================================================================ 05 climate -->
+<!-- ================================================================ 04 climate -->
 <section class="chapter" id="climate">
   <div class="wrap chapter-head">
     <div>
-      <p class="eyebrow reveal"><b>05</b><span class="ln"></span>Wind, waves and currents</p>
+      <p class="eyebrow reveal"><b>04</b><span class="ln"></span>Wind, waves and currents</p>
       <h2 data-split>The weather of the sea.</h2>
     </div>
     <p class="lede reveal">Monthly climatologies of wave height, wind and wind stress, and currents near the surface and at depth, drawn as streamlines across the globe and as arrows up close. Model output carries a red <span class="mdl" style="vertical-align:3px">modeled</span> flag wherever it appears.</p>
@@ -275,11 +278,11 @@
   </div>
 </section>
 
-<!-- ================================================================ 06 regions -->
+<!-- ================================================================ 05 regions -->
 <section class="chapter" id="regions">
   <div class="wrap chapter-head">
     <div>
-      <p class="eyebrow reveal"><b>06</b><span class="ln"></span>Region projects</p>
+      <p class="eyebrow reveal"><b>05</b><span class="ln"></span>Region projects</p>
       <h2 data-split>Take a region with you.</h2>
     </div>
     <p class="lede reveal">Cut every loaded layer to a box or polygon, together with the recordings made inside it, into a project folder that opens on its own: native cells, original values, NetCDF copies and a SHA-256 for every file.</p>
@@ -292,11 +295,11 @@
   </div>
 </section>
 
-<!-- ================================================================ 07 licensing -->
+<!-- ================================================================ 06 licensing -->
 <section class="chapter license" id="licensing">
   <div class="wrap chapter-head">
     <div>
-      <p class="eyebrow reveal"><b>07</b><span class="ln"></span>Licensing</p>
+      <p class="eyebrow reveal"><b>06</b><span class="ln"></span>Licensing</p>
       <h2 data-split>Clean to use at work.</h2>
     </div>
     <p class="lede reveal">Blue Snapper was assembled for use inside a company. Every source was vetted before anything was downloaded, and its license and citation travel with the data.</p>
@@ -331,11 +334,11 @@
   </div>
 </section>
 
-<!-- ================================================================ 08 engineering -->
+<!-- ================================================================ 07 engineering -->
 <section class="chapter" id="engineering">
   <div class="wrap chapter-head">
     <div>
-      <p class="eyebrow reveal"><b>08</b><span class="ln"></span>Built to be checked</p>
+      <p class="eyebrow reveal"><b>07</b><span class="ln"></span>Built to be checked</p>
       <h2 data-split>Numbers you can defend.</h2>
     </div>
     <p class="lede reveal">A data browser is only as good as the arithmetic behind it. Every method is written down, referenced and checked a second, independent way.</p>
