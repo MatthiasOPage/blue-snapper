@@ -324,7 +324,7 @@
         ctx.fillRect(pl.x - 4, y, 4, 1); ctx.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, pl.x - 8, y);
       }
       ctx.save(); ctx.translate(pl.x - 40, pl.y + pl.h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText(pl.h < 130 ? 'Hz' : 'Frequency (Hz)', 0, 0); ctx.restore();
-      ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('Time from clip start (mm:ss)', pl.x + pl.w / 2, (tb || pl.y + pl.h) + 22);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('Time from recording start (mm:ss)', pl.x + pl.w / 2, (tb || pl.y + pl.h) + 22);
       // colorbar
       const cb = { x: pl.x + pl.w + 16, y: pl.y, w: 9, h: pl.h };
       ctx.fillStyle = grad(ctx, 0, cb.y + cb.h, 0, cb.y, MAGMA); ctx.fillRect(cb.x, cb.y, cb.w, cb.h);
@@ -586,11 +586,11 @@
     function table() {
       if (!ui.table) return;
       const A = R[act];
-      ui.table.innerHTML = `<thead><tr><th>Clip</th><th>Site</th><th class="opt">Range</th><th class="num">SPL</th><th class="num opt">PSD peak</th><th class="num">ΔSPL</th></tr></thead><tbody>` +
+      ui.table.innerHTML = `<thead><tr><th>Recording</th><th>Site</th><th class="opt">Range</th><th class="num">SPL</th><th class="num opt">PSD peak</th><th class="num">ΔSPL</th></tr></thead><tbody>` +
         R.map((r, i) => `<tr data-i="${i}" tabindex="0" class="${i === act ? 'act' : ''}" aria-selected="${i === act}"><td><span class="sw" style="background:${COL[i]}"></span>${r.name}</td>` +
           `<td>${r.site}<span class="opt"> · ${r.start_utc.slice(0, 7)}</span></td><td class="opt">${r.why}</td><td class="num">${r.spl.toFixed(1)}</td>` +
           `<td class="num opt">${fmt(r.peak_hz)} Hz · ${r.peak_psd.toFixed(1)}</td><td class="num">${i === act ? 'active' : sgn(r.spl - A.spl)}</td></tr>`).join('') +
-        `</tbody><caption>SPL ${fmt(F0)} Hz–${fmt(F1 / 1000)} kHz in dB re 1 µPa; PSD peak in dB re 1 µPa²/Hz; ΔSPL against the active clip</caption>`;
+        `</tbody><caption>SPL ${fmt(F0)} Hz–${fmt(F1 / 1000)} kHz in dB re 1 µPa; PSD peak in dB re 1 µPa²/Hz; ΔSPL against the active recording</caption>`;
       ui.table.querySelectorAll('tbody tr').forEach(tr => {
         const i = +tr.dataset.i;
         tr.addEventListener('click', () => setAct(i));
@@ -600,7 +600,7 @@
       });
     }
     table(); legend();
-    if (ui.facts) ui.facts.innerHTML = `Calibrated clips share <span>${Dc.unit}</span>. Add an uncalibrated clip and every line switches to dB re full scale, in red.`;
+    if (ui.facts) ui.facts.innerHTML = `Calibrated recordings share <span>${Dc.unit}</span>. Add an uncalibrated one and every line switches to dB re full scale, in red.`;
     // hover: a frequency cursor with every clip's value
     const setX = e => { const r = cv.getBoundingClientRect(); const x = e.clientX - r.left; hx = x >= pl.x && x <= pl.x + pl.w ? x : null; };
     cv.addEventListener('pointermove', setX);
@@ -992,7 +992,7 @@
       return best;
     }
     const HINT = 'Tap a site for details.';
-    const items = (n, k) => [n ? `${fmt(n)} clip${n > 1 ? 's' : ''}` : '', k ? `${fmt(k)} soundscape sample${k > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
+    const items = (n, k) => [n ? `${fmt(n)} labeled recording${n > 1 ? 's' : ''}` : '', k ? `${fmt(k)} soundscape sample${k > 1 ? 's' : ''}` : ''].filter(Boolean).join('<br>');
     function card(c, touch) {
       if (c.ids.length === 1) {
         const q = P[c.ids[0]], yrs = q.y ? (q.y[0] === q.y[1] ? `${q.y[0]}` : `${q.y[0]}–${q.y[1]}`) : '';
@@ -1369,7 +1369,7 @@
       frame(t, dt, p) {
         const tn = T * sstep(0.06, 0.94, p);
         plan(tn); btr(tn);
-        if (ro) ro.innerHTML = `<b>Time</b>${mmss(tn)} from clip start<br><b>Range</b>${rng2(tn).toFixed(2)} km<br><b>Bearing</b>${brg(tn).toFixed(0).padStart(3, '0')}° true<br><b>Range rate</b>${rr(tn) >= 0 ? '+' : '−'}${Math.abs(rr(tn)).toFixed(1)} m/s`;
+        if (ro) ro.innerHTML = `<b>Time</b>${mmss(tn)} from recording start<br><b>Range</b>${rng2(tn).toFixed(2)} km<br><b>Bearing</b>${brg(tn).toFixed(0).padStart(3, '0')}° true<br><b>Range rate</b>${rr(tn) >= 0 ? '+' : '−'}${Math.abs(rr(tn)).toFixed(1)} m/s`;
       }
     };
   }
@@ -1493,7 +1493,7 @@
       ['', '│   ├── shipping/                ', 'c', 'four traffic datasets'],
       ['', '│   ├── currents/ waves/ wind/   ', 'c', 'climatologies, every month'],
       ['', '│   ├── tracks/tracks.sqlite     ', 'c', 'tracks inside the area'],
-      ['', '│   ├── catalog.sqlite           ', 'c', 'clips recorded inside'],
+      ['', '│   ├── catalog.sqlite           ', 'c', 'recordings made inside'],
       ['', '│   └── clips/                   ', 'c', 'FLAC + sidecars, bit-exact'],
       ['d', '└── netcdf/                   ', 'c', 'every layer as NetCDF']
     ];

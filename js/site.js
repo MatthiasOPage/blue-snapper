@@ -112,14 +112,14 @@
   function ledger(kind) {
     const t = $('#ledger');
     if (kind === 'acoustic') {
-      t.innerHTML = `<thead><tr><th>Source</th><th class="hide-s">Sounds</th><th>License</th><th class="n">Clips</th><th class="n hide-s">Soundscape</th></tr></thead><tbody>` +
+      t.innerHTML = `<thead><tr><th>Source</th><th class="hide-s">Sounds</th><th>License</th><th class="n">Labeled</th><th class="n hide-s">Soundscape</th></tr></thead><tbody>` +
         D.ledger.acoustic.map(r => { const [c, n] = pillOf(r.license); return `<tr><td><div class="nm">${r.name}${r.modeled ? '<span class="mdl">modeled</span>' : ''}</div><div class="sub">${r.where}</div></td><td class="hide-s">${r.what}</td><td><span class="pill ${c}" title="${r.license.replace(/"/g, '&quot;')}">${n}</span></td><td class="n">${r.clips ? fmt(r.clips) : '<span class="dim">–</span>'}</td><td class="n hide-s">${r.pol ? fmt(r.pol) : '<span class="dim">–</span>'}</td></tr>`; }).join('') + '</tbody>';
     } else {
       t.innerHTML = `<thead><tr><th>Dataset</th><th class="hide-s">Layer</th><th>License</th></tr></thead><tbody>` +
         D.ledger.ocean.map(r => { const [c, n] = pillOf(r.license); return `<tr><td><div class="nm">${r.name}${r.modeled ? '<span class="mdl">modeled</span>' : ''}</div><div class="sub">${r.license}</div></td><td class="hide-s">${r.module}</td><td><span class="pill ${c}" title="${r.license_full.replace(/"/g, '&quot;')}">${n}</span></td></tr>`; }).join('') + '</tbody>';
     }
   }
-  $('#n-ac').textContent = D.ledger.acoustic.length; $('#n-oc').textContent = D.ledger.ocean.length;
+  $('#n-ac').textContent = D.ledger.acoustic.filter(r => !r.modeled).length; $('#n-oc').textContent = D.ledger.ocean.length;
   $$('.tabs button').forEach(b => b.addEventListener('click', () => {
     $$('.tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b))); ledger(b.dataset.led);
   }));
@@ -235,7 +235,7 @@
   if ($('#smap')) {
     const SM = D.sites, nNo = SM.no_position.length;
     $('#smap-n').textContent = ` · ${SM.sites.length} with a position · ${SM.programs} programs`;
-    $('#smap-nopos').textContent = nNo ? `${nNo} site${nNo > 1 ? 's' : ''} with no stated position not shown` : '';
+    $('#smap-nopos').textContent = nNo ? `${nNo} site${nNo > 1 ? 's have' : ' has'} no stated position` : '';
     add($('#smap'), SC.SiteMap($('#smap'), { tip: $('#smap-tip'), info: $('#smap-info'), zoom: $('#smap-zoom') }), () => 0);
   }
   const ocs = $('[data-scene="ocean"]');

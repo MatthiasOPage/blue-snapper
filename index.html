@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blue Snapper | Offline ocean data workstation</title>
 <meta name="claude:search" content="A one-page product showcase for Blue Snapper, a desktop app for underwater sound recordings and ocean data. You scroll through animated, code-drawn views of its spectrogram tools, a globe of ocean currents, sound-speed sections, ship tracks and simulated modem signals. Dark, cinematic, defense-tech style landing page.">
-<meta name="description" content="Blue Snapper: labeled underwater sound clips and global ocean datasets on one map, offline, built only from data that allows commercial use.">
+<meta name="description" content="Blue Snapper: labeled underwater recordings and ocean datasets on one map, offline, built only from data that allows commercial use.">
 <meta name="theme-color" content="#04060a">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/font.css">
@@ -21,10 +21,11 @@
     <ul>
       <li><a href="#acoustics">Acoustics</a></li>
       <li><a href="#simulation">Simulation</a></li>
-      <li><a href="#ocean">Ocean</a></li>
-      <li><a href="#climate">Climate</a></li>
+      <li><a href="#ocean">Ocean data</a></li>
+      <li><a href="#climate">Ocean weather</a></li>
       <li><a href="#regions">Regions</a></li>
       <li><a href="#licensing">Licensing</a></li>
+      <li><a href="#engineering">Engineering</a></li>
     </ul>
     <span class="tag">v1.0 · Windows 11</span>
   </div>
@@ -43,7 +44,7 @@
   <div class="wrap hero-inner">
     <p class="eyebrow reveal"><span class="dot"></span>Offline ocean data workstation</p>
     <h1 data-split>The whole ocean, on your desk.</h1>
-    <p class="lede reveal" style="--d:500ms">Blue Snapper is a desktop app for underwater sound and the ocean around it: <strong><span data-stat="rec_clips">92,909</span> labeled recordings</strong>, <span data-stat="pol">8,329</span> soundscape samples and <strong>17 global ocean datasets</strong> on one map. It needs no internet connection, and everything in it comes from data you can use commercially.</p>
+    <p class="lede reveal" style="--d:500ms">Blue Snapper is a desktop app for underwater sound and the ocean around it: <strong><span data-stat="rec_clips">92,909</span> labeled recordings</strong>, <span data-stat="pol">8,329</span> soundscape samples and <strong>17 ocean datasets</strong> on one map. It needs no internet connection, and everything in it comes from data you can use commercially.</p>
   </div>
   <div class="hud br" aria-hidden="true">Relief: GEBCO 2026 Grid<br>Currents: NOAA Global Drifter Program</div>
   <div class="scroll-cue" aria-hidden="true">Scroll<i></i></div>
@@ -58,7 +59,7 @@
       <div class="stat reveal" style="--d:80ms"><div class="n" data-count="1378" data-stat="rec_hours">0</div><div class="l">Hours of recorded audio</div></div>
       <div class="stat reveal" style="--d:160ms"><div class="n" data-count="75" data-stat="rec_sites">0</div><div class="l">Recording sites<br><span data-stat="rec_deployments">196</span> deployments</div></div>
       <div class="stat reveal" style="--d:240ms"><div class="n" data-count="34" data-stat="labels">0</div><div class="l">Sound classes</div></div>
-      <div class="stat reveal" style="--d:320ms"><div class="n" data-count="17">0</div><div class="l">Global ocean<br>datasets</div></div>
+      <div class="stat reveal" style="--d:320ms"><div class="n" data-count="17">0</div><div class="l">Ocean<br>datasets</div></div>
       <div class="stat reveal" style="--d:400ms"><div class="n"><span data-count="169" data-stat="library_gb">0</span><small>GB</small></div><div class="l">Local library<br>fully offline</div></div>
     </div>
   </div>
@@ -71,11 +72,11 @@
       <p class="eyebrow reveal"><b>01</b><span class="ln"></span>Acoustics</p>
       <h2 data-split>Know where the data comes from.</h2>
     </div>
-    <p class="lede reveal">Ships, sonar, explosions, whales and fish from 16 recording programs, plus a simulated set. Each clip is stored at its native sample rate as lossless FLAC, with a sidecar that says where and when it was recorded, how it was labeled and how it was calibrated.</p>
+    <p class="lede reveal">Ships, sonar, explosions, whales and fish from 16 recording programs, plus a simulated set. Each recording is stored at its native sample rate as lossless FLAC, with a sidecar that says where and when it was recorded, how it was labeled and how it was calibrated.</p>
   </div>
 
   <div class="wrap">
-    <div class="panel smap-panel"><canvas id="smap" role="img" aria-label="World map of the recording sites with a stated position, each drawn by the number of clips and soundscape samples it holds."></canvas>
+    <div class="panel smap-panel"><canvas id="smap" role="img" aria-label="World map of the recording sites with a stated position, each drawn by the number of labeled recordings and soundscape samples it holds."></canvas>
       <div class="lbl">Recording sites<span class="x" id="smap-n"></span></div><div class="lbl r x" id="smap-nopos"></div>
       <div class="smap-zoom" id="smap-zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button><button type="button" data-z="home" aria-label="Whole map"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
       <div class="smap-tip" id="smap-tip" role="status"></div></div>
@@ -84,7 +85,8 @@
 
   <div class="wrap subhead">
     <p class="eyebrow reveal"><b>↳</b><span class="ln"></span>Data Viewer</p>
-    <h3 class="reveal" style="font-size:clamp(30px,2.8vw,46px)">Every sound, at full resolution.</h3>
+    <h3 class="subh reveal">Every sound, at full resolution.</h3>
+    <p class="lede side reveal">Every recording opens in the same viewer, with the tools to read, measure and filter it.</p>
   </div>
 
   <div class="wrap story" data-scene="viewer">
@@ -123,7 +125,7 @@
       <div class="scard" role="tab" tabindex="0" aria-selected="false" data-step="4">
         <span class="sbar"><i></i></span>
         <span class="n">05 <em>Derived products</em></span>
-        <h3>Turn a clip into a time series.</h3>
+        <h3>Turn a recording into a time series.</h3>
         <p>Band level, spectral shape, kurtosis or crest factor per frame, as strips on the spectrogram’s time axis, with optional running statistics. Levels carry the calibration, like a measurement.</p>
       </div>
     </div>
@@ -134,8 +136,8 @@
     <div class="cmp-wrap">
       <div>
         <p class="eyebrow reveal"><b>↳</b><span class="ln"></span>Compare</p>
-        <h3 class="reveal" style="font-size:clamp(30px,2.8vw,46px)">Clips side by side, on shared axes.</h3>
-        <p class="lede reveal" style="font-size:17px;margin-top:18px">Compare holds up to 12 clips at once, with zoom and pan linked across them. Stack overlays their spectra on one set of axes, each clip in its own color, and a table compares levels against the active clip.</p>
+        <h3 class="subh reveal">Recordings side by side, on shared axes.</h3>
+        <p class="lede side reveal">Compare holds up to 12 recordings at once, with zoom and pan linked across them. Stack overlays their spectra on one set of axes, each in its own color, and a table compares levels against the active recording.</p>
         <div class="facts reveal" id="cmp-facts"></div>
       </div>
       <div class="cmp-panel">
@@ -147,35 +149,32 @@
 
     <div class="trio">
       <div class="reveal"><span class="ix">EXPORT</span><h3>Exactly what you heard.</h3><p>Raw samples copied bit for bit, or the playback version as heard; figures, and batch exports with sidecars and a manifest.</p></div>
-      <div class="reveal" style="--d:90ms"><span class="ix">REVIEW</span><h3>Keyboard-speed review.</h3><p>Step through clips, play the annotated event, and sort into groups, favorites, notes and tags without leaving the keys.</p></div>
+      <div class="reveal" style="--d:90ms"><span class="ix">REVIEW</span><h3>Never leave the keyboard.</h3><p>Step through recordings, play the annotated event, and sort them into groups, favorites, notes and tags.</p></div>
       <div class="reveal" style="--d:180ms"><span class="ix">IMPORT</span><h3>Bring your own recordings.</h3><p>WAV, FLAC, MP3 and raw files, event tables, calibration curves and true recording rates, into libraries of your own.</p></div>
     </div>
   </div>
 
   <!-- tracks: a subsection of acoustics -->
-  <div class="wrap chapter-head subsec" id="tracks">
-    <div>
-      <p class="eyebrow reveal"><b>↳</b><span class="ln"></span>Tracks</p>
-      <h3 class="reveal" style="font-size:clamp(30px,2.8vw,46px)">Range, bearing and closest approach.</h3>
-    </div>
-    <p class="lede reveal">AIS and simulated tracks are linked to the clips they pass: range, slant range, range rate, bearing and closest point of approach on the clip’s own time axis, and an expected bearing-time record that follows the audio as it plays.</p>
+  <div class="wrap subhead" id="tracks">
+    <p class="eyebrow reveal"><b>↳</b><span class="ln"></span>Tracks</p>
+    <h3 class="subh reveal">Know where the vessel was.</h3>
+    <p class="lede side reveal">AIS and simulated tracks are linked to the recordings they pass: range, slant range, range rate, bearing and closest point of approach on the recording’s own time axis, and an expected bearing-time record that follows the audio as it plays.</p>
   </div>
   <div class="wrap track-stage" data-scene="track">
     <div class="pin">
       <div class="panel"><canvas id="trk-plan" role="img" aria-label="Plan view: a vessel track passing a recorder, with range rings and the closest point of approach."></canvas>
-        <div class="lbl">Plan view<span class="x"> · recorder at center</span></div><div class="lbl r x">Range rings 1 km</div>
+        <div class="lbl">Plan view<span class="x"> · vessel at 12 kn, closest approach 1.2 km</span></div><div class="lbl r"><span class="ill">Illustration</span></div>
         <div class="readout" id="trk-ro"></div></div>
       <div class="panel"><canvas id="trk-btr" role="img" aria-label="Expected bearing-time record: bearing across, time down, drawn as the vessel passes."></canvas>
         <div class="lbl">Expected bearing-time record</div><div class="lbl r sub">From the track, not the audio</div></div>
     </div>
   </div>
   <div class="wrap">
-    <div class="trio" style="margin-top:0">
-      <div class="reveal"><span class="ix">27,397</span><h3>Clips linked to tracks</h3><p>Each link records whether the track covers the whole clip, part of it, or only by extrapolation.</p></div>
-      <div class="reveal" style="--d:90ms"><span class="ix">7,628</span><h3>Vessel tracks from AIS</h3><p>Fixes joined on great circles, split at gaps and flagged where a vessel would have had to exceed 50 kn.</p></div>
-      <div class="reveal" style="--d:180ms"><span class="ix">77</span><h3>Simulated passages</h3><p>Surface and underwater vehicles with an exact track file, closest approach and received level by construction.</p></div>
+    <div class="trio nums" style="margin-top:0">
+      <div class="reveal"><b class="tn">27,397</b><h3>Recordings linked to tracks</h3><p>Each link records whether the track covers the whole recording, part of it, or only by extrapolation.</p></div>
+      <div class="reveal" style="--d:90ms"><b class="tn">7,628</b><h3>Vessel tracks from AIS</h3><p>Fixes joined on great circles, split at gaps and flagged where a vessel would have had to exceed 50 kn.</p></div>
+      <div class="reveal" style="--d:180ms"><b class="tn">77</b><h3>Simulated tracks</h3><p>USV and UUV passages, moving modems and multi-source scenes, each with an exact track file, closest approach and received level.</p></div>
     </div>
-    <p class="fine reveal">Animation: an illustrative vessel at 12 kn passing 1.2 km from a recorder.</p>
   </div>
 </section>
 
@@ -183,28 +182,29 @@
 <section class="chapter" id="simulation">
   <div class="wrap chapter-head">
     <div>
-      <p class="eyebrow reveal"><b>02</b><span class="ln"></span>Simulated signals</p>
+      <p class="eyebrow reveal"><b>02</b><span class="ln"></span>Simulation</p>
       <h2 data-split>Synthetic, and labeled as synthetic.</h2>
     </div>
-    <p class="lede reveal">315 simulated scenarios fill the gaps real recordings can’t: acoustic modems, sonar pulses, channel probes, and small boats and underwater vehicles passing at a known distance, propagated at 13 modeled sites from 8 m to 5,296 m deep. Each carries its ground truth and a red modeled flag, and one switch leaves them all out.</p>
+    <p class="lede reveal">315 simulated scenarios fill the gaps real recordings can’t: acoustic modems, sonar pulses, channel probes, and small boats and underwater vehicles passing at a known distance, propagated at 13 modeled sites from 8 m to 5,296 m deep. Each carries its ground truth.</p>
   </div>
   <div class="wrap">
     <div class="sim" data-scene="acomms">
       <div class="panel"><canvas id="acomms" role="img" aria-label="Spectrogram of a simulated modem packet: a rising synchronization sweep, a short guard, then frequency-shift-keyed tones carrying the text Hello World."></canvas>
-        <div class="lbl">Simulated BFSK packet<span class="x"> · time → · frequency ↑</span></div><div class="lbl r"><span class="mdl">Modeled</span></div></div>
-      <div>
+        <div class="lbl">Simulated BFSK packet<span class="x"> · time → · frequency ↑</span></div><div class="lbl r"><span class="ill">Illustration</span><span class="mdl">Modeled</span></div></div>
+      <div class="sim-text">
         <p class="eyebrow reveal"><b>↳</b><span class="ln"></span>Acoustic communications</p>
-        <p class="lede reveal" style="font-size:17px">Every modem packet carries the same payload: a linear sweep for synchronization, a 25 ms guard, then 88 bits, most significant bit first. 17 modulations, from BFSK to OFDM, each checked with a reference decoder.</p>
+        <h3 class="subh reveal">One message, 17 modulations.</h3>
+        <p class="lede side reveal">Every modem packet carries the same payload: a linear sweep for synchronization, a 25 ms guard, then 88 bits, most significant bit first. Each modulation, from BFSK to OFDM, is checked with a reference decoder.</p>
         <div class="hello" id="hello" aria-label="Hello World"></div>
         <div class="bits" id="bits" aria-hidden="true"></div>
       </div>
     </div>
     <div class="scen">
-      <div class="reveal"><b>108</b><span>Modem packets</span></div>
+      <div class="reveal"><b>108</b><span>Acoustic modems</span></div>
       <div class="reveal" style="--d:60ms"><b>64</b><span>USV / UUV passages</span></div>
       <div class="reveal" style="--d:120ms"><b>39</b><span>Ambient sea states</span></div>
       <div class="reveal" style="--d:180ms"><b>33</b><span>Bench test signals</span></div>
-      <div class="reveal" style="--d:240ms"><b>26</b><span>Sonar pulses</span></div>
+      <div class="reveal" style="--d:240ms"><b>26</b><span>Sonar</span></div>
       <div class="reveal" style="--d:300ms"><b>24</b><span>Vehicle signatures</span></div>
       <div class="reveal" style="--d:360ms"><b>13</b><span>Channel probes</span></div>
       <div class="reveal" style="--d:420ms"><b>8</b><span>Multi-source scenes</span></div>
@@ -216,10 +216,10 @@
 <section class="chapter" id="ocean">
   <div class="wrap chapter-head">
     <div>
-      <p class="eyebrow reveal"><b>03</b><span class="ln"></span>Ocean physical data</p>
+      <p class="eyebrow reveal"><b>03</b><span class="ln"></span>Ocean data</p>
       <h2 data-split>The water column, measured.</h2>
     </div>
-    <p class="lede reveal">Place a point, a transect or an area anywhere on Earth. Blue Snapper answers with depth, sound speed, temperature, salinity, density, seabed type, sediment thickness, the magnetic field and vessel traffic, each read at its dataset’s native resolution.</p>
+    <p class="lede reveal">Place a point, a transect or an area anywhere on Earth. Blue Snapper answers with depth, sound speed, temperature, salinity, density, seabed type, sediment thickness, the magnetic field and vessel traffic.</p>
   </div>
 
   <div class="wrap ocean-stage" data-scene="ocean">
@@ -227,13 +227,13 @@
       <div class="panel"><canvas id="oc-map" role="img" aria-label="Map of the North Atlantic with a transect from Cape Hatteras through Bermuda to the Azores."></canvas>
         <div class="lbl">Transect<span class="x"> · Cape Hatteras → Bermuda → Azores</span></div><div class="lbl r" id="oc-km">0 km</div></div>
       <div class="panel"><canvas id="oc-sec" role="img" aria-label="Sound-speed section along the transect from the surface to the seabed, with the deep sound channel axis marked."></canvas>
-        <div class="lbl">Sound speed<span class="x"> along the transect · World Ocean Atlas 2023</span>, annual</div></div>
+        <div class="lbl">Sound speed along the transect<span class="x"> · World Ocean Atlas 2023, annual mean</span></div></div>
     </div>
   </div>
 
   <div class="wrap">
     <div class="panel cast-panel"><canvas id="profiles" role="img" aria-label="Four depth profiles at the cast on the transect east of Bermuda: sound speed, temperature, salinity and density, animating through the months."></canvas>
-      <div class="lbl"><i class="dia"></i>Cast<span class="x"> · water column, World Ocean Atlas 2023 monthly</span></div>
+      <div class="lbl"><i class="dia"></i>Cast<span class="x"> · World Ocean Atlas 2023, monthly means</span></div>
       <div class="lbl r cast-mo" aria-hidden="true"><span class="mo" id="pr-mo">JAN</span><span class="months" id="pr-months"></span></div></div>
 
     <div class="trio">
@@ -248,32 +248,31 @@
 <section class="chapter" id="climate">
   <div class="wrap chapter-head">
     <div>
-      <p class="eyebrow reveal"><b>04</b><span class="ln"></span>Wind, waves and currents</p>
+      <p class="eyebrow reveal"><b>04</b><span class="ln"></span>Ocean weather</p>
       <h2 data-split>The weather of the sea.</h2>
     </div>
-    <p class="lede reveal">Monthly climatologies of wave height, wind and wind stress, and currents near the surface and at depth, drawn as streamlines across the globe and as arrows up close. Model output carries a red <span class="mdl" style="vertical-align:3px">modeled</span> flag wherever it appears.</p>
+    <p class="lede reveal">Monthly climatologies of wave height, wind and wind stress, and currents near the surface and at depth, drawn as streamlines across the globe and as arrows up close.</p>
   </div>
   <div class="fullbleed" data-scene="flow">
     <canvas id="flow" role="img" aria-label="World map with near-surface ocean currents drawn as flowing streamlines: the Gulf Stream, the Kuroshio and the Antarctic Circumpolar Current stand out."></canvas>
-    <div class="lbl tl">Near-surface currents at 15 m · annual mean<br><span class="dim">NOAA Global Drifter Program</span></div>
+    <div class="lbl tl">Near-surface currents at 15 m<span class="x"> · NOAA Global Drifter Program, annual mean</span></div>
     <div class="lbl br"><div class="legend-bar"><span>0</span><i></i><span>1 m/s</span></div></div>
   </div>
   <div class="wrap">
     <div class="sea">
-      <div class="panel" data-scene="sea"><canvas id="sea" role="img" aria-label="An animated synthetic sea surface drawn as ridge lines, from a wave spectrum with directional spreading."></canvas>
-        <div class="lbl">Synthetic sea surface<span class="x"> · η(x, y, t)</span></div><div class="lbl r"><span class="mdl">Modeled</span></div></div>
       <div>
         <p class="eyebrow reveal"><b>↳</b><span class="ln"></span>Synthetic sea surface</p>
-        <h3 class="reveal" style="font-size:clamp(30px,2.8vw,46px)">Export a sea, not just a statistic.</h3>
-        <p class="lede reveal" style="font-size:17px;margin-top:18px">From the WAVEWATCH III wave climate at a point or over an area, Blue Snapper synthesizes random-phase sea surfaces: η(t) time series for a point and η(x, y, t) surfaces for an area, written to NetCDF or MATLAB with every wave component listed.</p>
+        <h3 class="subh reveal">Export a sea, not just a statistic.</h3>
+        <p class="lede side reveal">From the WAVEWATCH III wave climate at a point or over an area, Blue Snapper synthesizes random-phase sea surfaces: η(t) time series for a point and η(x, y, t) surfaces for an area, written to NetCDF or MATLAB with every wave component listed.</p>
         <dl class="reveal">
           <dt>Spectrum</dt><dd>JONSWAP, peak enhancement γ</dd>
           <dt>Spreading</dt><dd>cos-2s about the mean direction</dd>
           <dt>Sea state</dt><dd>Hs from the mean, median, p90 or p99</dd>
           <dt>Depth</dt><dd>Finite-depth dispersion from GEBCO</dd>
-          <dt>Shown</dt><dd class="dim">Hs 2.5 m · Tp 9 s · γ 3.3 · s 10 (illustration)</dd>
         </dl>
       </div>
+      <div class="panel" data-scene="sea"><canvas id="sea" role="img" aria-label="An animated synthetic sea surface drawn as ridge lines, from a wave spectrum with directional spreading."></canvas>
+        <div class="lbl">Synthetic sea surface<span class="x"> · η(x, y, t)</span></div><div class="lbl r"><span class="ill">Illustration</span><span class="mdl">Modeled</span></div></div>
     </div>
   </div>
 </section>
@@ -282,14 +281,14 @@
 <section class="chapter" id="regions">
   <div class="wrap chapter-head">
     <div>
-      <p class="eyebrow reveal"><b>05</b><span class="ln"></span>Region projects</p>
+      <p class="eyebrow reveal"><b>05</b><span class="ln"></span>Regions</p>
       <h2 data-split>Take a region with you.</h2>
     </div>
-    <p class="lede reveal">Cut every loaded layer to a box or polygon, together with the recordings made inside it, into a project folder that opens on its own: native cells, original values, NetCDF copies and a SHA-256 for every file.</p>
+    <p class="lede reveal">Cut every loaded layer to a box or polygon, together with the recordings made inside it, into a project folder that opens on its own: native cells, original values and NetCDF copies.</p>
   </div>
   <div class="wrap region-stage" data-scene="region">
     <div class="pin">
-      <div class="stack" aria-hidden="true"><canvas class="rig" id="rig"></canvas><div class="stack-cap">Top to bottom: recordings · currents · vessel traffic · magnetic anomaly · seabed · sound speed · bathymetry</div></div>
+      <div class="stack" aria-hidden="true"><canvas class="rig" id="rig"></canvas><div class="stack-tag"><span class="ill">Illustration</span></div><div class="stack-cap">Top to bottom: recordings · currents · vessel traffic · magnetic anomaly · seabed · sound speed · bathymetry</div></div>
       <div class="tree" id="tree" aria-label="Folder layout of an exported region project"></div>
     </div>
   </div>
@@ -302,34 +301,38 @@
       <p class="eyebrow reveal"><b>06</b><span class="ln"></span>Licensing</p>
       <h2 data-split>Clean to use at work.</h2>
     </div>
-    <p class="lede reveal">Blue Snapper was assembled for use inside a company. Every source was vetted before anything was downloaded, and its license and citation travel with the data.</p>
+    <p class="lede reveal">Blue Snapper is a personal project, built to be usable in a workplace. Every source was vetted before anything was downloaded.</p>
   </div>
   <div class="wrap">
     <div class="rules">
       <div class="rule reveal"><span class="num">01</span>
         <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-3z"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/></svg></div>
-        <h3>Commercial-use licenses only</h3><p>Public domain, CC0, CC BY 3.0 and 4.0, or provider terms that allow any use with credit. Nothing non-commercial, no-derivatives, research-only or share-alike.</p></div>
+        <h3>Commercial-use licenses only.</h3><p>Public domain, CC0, CC BY 3.0 and 4.0, or provider terms that allow any use with credit. Nothing non-commercial, no-derivatives, research-only or share-alike.</p></div>
       <div class="rule reveal" style="--d:80ms"><span class="num">02</span>
         <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></div>
-        <h3>An explicit no is out</h3><p><span id="lic-vetted">122</span> sources vetted. <span id="lic-excl">7</span> excluded for their license terms; <span id="lic-hold">6</span> with no stated license held back rather than assumed open.</p></div>
+        <h3>An explicit no is out.</h3><p><span id="lic-vetted">122</span> sources vetted. <span id="lic-excl">7</span> excluded for their license terms; <span id="lic-hold">6</span> with no stated license held back rather than assumed open.</p></div>
       <div class="rule reveal" style="--d:160ms"><span class="num">03</span>
         <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></div>
-        <h3>Credit travels with the data</h3><p>Every clip’s JSON sidecar repeats its license and citation. Every export writes a README and manifest with the license and citation of each layer.</p></div>
+        <h3>Credit travels with the data.</h3><p>Every recording’s JSON sidecar repeats its license and citation. Every export writes a README and manifest with the license and citation of each layer.</p></div>
       <div class="rule reveal" style="--d:240ms"><span class="num">04</span>
         <div class="ic" style="color:var(--red)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg></div>
-        <h3>Modeled is always marked</h3><p>Simulations and model output carry a red modeled flag in tables, plots, maps and exported files, and one switch omits them.</p></div>
+        <h3>Modeled is always marked.</h3><p>Simulations and model output carry a red <span class="mdl">Modeled</span> flag in tables, plots, maps and exported files, and one switch omits them.</p></div>
     </div>
 
     <div class="ledger">
       <div class="ledger-head">
-        <h3 class="reveal">The source ledger</h3>
+        <div>
+          <p class="eyebrow reveal"><b>↳</b><span class="ln"></span>Source ledger</p>
+          <h3 class="subh reveal">Every source, with its license.</h3>
+          <p class="lede side reveal">License status as reviewed from each provider’s published terms, December 2026.</p>
+        </div>
         <div class="tabs reveal" role="tablist" aria-label="Ledger">
-          <button role="tab" aria-selected="true" data-led="acoustic">Recordings · <span id="n-ac">17</span></button>
+          <button role="tab" aria-selected="true" data-led="acoustic">Recordings · <span id="n-ac">16</span> + simulated</button>
           <button role="tab" aria-selected="false" data-led="ocean">Ocean data · <span id="n-oc">17</span></button>
         </div>
       </div>
       <table class="ledger-t" id="ledger"></table>
-      <p class="fine">License status as reviewed for this project from each provider’s published terms, December 2026. This summary is not legal advice: check each source’s current terms, and keep its attribution, before commercial use. Naming a data provider does not imply its endorsement. GEBCO bathymetry is not for navigation.</p>
+      <p class="fine">This summary is not legal advice: check each source’s current terms, and keep its attribution, before commercial use. Naming a data provider does not imply its endorsement. GEBCO bathymetry is not for navigation.</p>
     </div>
   </div>
 </section>
@@ -338,7 +341,7 @@
 <section class="chapter" id="engineering">
   <div class="wrap chapter-head">
     <div>
-      <p class="eyebrow reveal"><b>07</b><span class="ln"></span>Built to be checked</p>
+      <p class="eyebrow reveal"><b>07</b><span class="ln"></span>Engineering</p>
       <h2 data-split>Numbers you can defend.</h2>
     </div>
     <p class="lede reveal">A data browser is only as good as the arithmetic behind it. Every method is written down, referenced and checked a second, independent way.</p>
@@ -347,8 +350,8 @@
     <div class="review">
       <div class="rv-text">
         <p class="eyebrow reveal"><b>↳</b><span class="ln"></span>Engineering review</p>
-        <h3 class="rv-h reveal">Every technical decision, checked by an engineer.</h3>
-        <p class="rv-note reveal"><b data-rv="items">393</b> decisions · <b data-rv="modules">18</b> modules</p>
+        <h3 class="subh reveal">Every technical decision, checked by an engineer.</h3>
+        <div class="rv-nums reveal"><div><b data-rv="items">393</b><span>Decisions</span></div><div><b data-rv="modules">18</b><span>Modules</span></div></div>
       </div>
       <ol class="rv-steps">
         <li class="reveal"><b>Written up</b><span>Each equation, model, parameter, calibration and data rule is documented with its reasoning, limits and references.</span></li>
@@ -358,9 +361,9 @@
     </div>
     <div class="eng">
       <div class="reveal"><div class="big" data-stat="sim_scenarios" data-count="0">0</div><h3>Ground truth by construction</h3><p>Simulated signals whose every packet, track and level is known exactly, read back and decoded after they are written.</p></div>
-      <div class="reveal" style="--d:80ms"><div class="big">1:1</div><h3>Native resolution</h3><p>Audio at its recorded sample rate as lossless FLAC; grids read from their native cells. Nothing is resampled to save space.</p></div>
+      <div class="reveal" style="--d:80ms"><div class="big">1:1</div><h3>Native resolution</h3><p>Recordings at their recorded sample rate, grids from their native cells. Nothing is resampled to save space.</p></div>
       <div class="reveal" style="--d:160ms"><div class="big">dB re 1 µPa</div><h3>Calibrated where possible</h3><p>Hydrophone and recorder chains from the providers’ own calibration sheets, each with a confidence flag. Uncalibrated levels are shown in red, never mixed in.</p></div>
-      <div class="reveal"><div class="big">SHA-256</div><h3>Provenance on every file</h3><p>Downloads, clips, grids and exports are hashed, and each dataset carries a record of its inputs, processing steps and checks.</p></div>
+      <div class="reveal"><div class="big">SHA-256</div><h3>Provenance on every file</h3><p>Downloads, recordings, grids and exports are hashed, and each dataset carries a record of its inputs, processing steps and checks.</p></div>
       <div class="reveal" style="--d:80ms"><div class="big">0</div><h3>Cloud services</h3><p>A local server bound to this computer, no account and no telemetry. One Windows 11 installer brings the app and its library.</p></div>
       <div class="reveal" style="--d:160ms"><div class="big">1 file</div><h3>Removable modules</h3><p>Each data module is one server file. A check script takes each module out in turn and confirms the rest of the app still answers.</p></div>
     </div>
@@ -381,12 +384,13 @@
           <h4>Data shown on this page</h4>
           <p>Relief: GEBCO Compilation Group (2026) GEBCO 2026 Grid. Not for navigation.</p>
           <p>Currents: NOAA AOML Global Drifter Program, drifter climatology of near-surface currents (CC BY 4.0).</p>
-          <p>Sound speed: NOAA NCEI World Ocean Atlas 2023, computed with UNESCO 1983.</p>
+          <p>Water column: NOAA NCEI World Ocean Atlas 2023 temperature and salinity; sound speed (UNESCO 1983) and density (EOS-80) computed from them.</p>
           <p>Recordings: NOAA / US Navy SanctSound and NOAA PIFSC Pacific Islands Passive Acoustic Network (US Government works, public domain).</p>
+          <p>Recording sites: every program in the source ledger, at the positions its providers state.</p>
         </div>
         <div>
           <h4>This site</h4>
-          <p>Every animation is drawn in the browser from the library’s own data or, where marked, as an illustration. No tracking, no external requests.</p>
+          <p>Every animation is drawn in the browser from the library’s own data, except those marked Illustration. No tracking, no external requests.</p>
           <p>Typeface: Inter, © The Inter Project Authors, SIL Open Font License 1.1 (fonts/OFL-Inter.txt).</p>
         </div>
       </div>
