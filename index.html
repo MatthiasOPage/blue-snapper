@@ -75,40 +75,41 @@
     <p class="lede reveal">Ships, sonar, explosions, whales and fish from 16 recording programs, plus a simulated set. Each clip is stored at its native sample rate as lossless FLAC, with a sidecar that says where and when it was recorded, how it was labeled and how it was calibrated.</p>
   </div>
 
-  <div class="wrap scrolly" data-scene="viewer">
-    <div class="stage">
-      <div class="device">
-        <div class="bar"><i></i><i></i><i></i><span class="t">Data Viewer</span>
-          <span class="tabs"><span data-tab="0">Spectrogram</span><span data-tab="1">Data Tips</span><span data-tab="2">Measure</span><span data-tab="3">Paint</span></span></div>
-        <canvas id="viewer" role="img" aria-label="Spectrogram of a ship passing a hydrophone, then a humpback whale song being traced with a paint filter."></canvas>
-        <div class="cap" id="viewer-cap"></div>
+  <div class="wrap story" data-scene="viewer">
+    <div class="device">
+      <div class="vhead">
+        <div class="vt"><span class="ttl" id="viewer-ttl">Ship passage</span><span class="sub" id="viewer-sub"></span></div>
+        <div class="chips" id="viewer-chips"></div>
       </div>
+      <canvas id="viewer" role="img" aria-label="Spectrogram of a ship passing a hydrophone, then a humpback whale song being traced with a paint filter."></canvas>
     </div>
-    <div class="steps">
-      <div class="step" data-step="0">
-        <div class="k">Spectrogram</div>
+    <div class="scards" role="tablist" aria-label="Data Viewer tools">
+      <div class="scard" role="tab" tabindex="0" aria-selected="true" data-step="0">
+        <span class="sbar"><i></i></span>
+        <span class="n">01 <em>Spectrogram</em></span>
         <h3>Rendered live, never pre-baked.</h3>
-        <p>Spectrogram, waveform and spectral density are computed on demand for the visible window, with MATLAB-style zoom, pan and data tips. Calibrated recordings read in <strong>dB re 1 µPa²/Hz</strong>; uncalibrated ones say so in red.</p>
-        <div class="facts">Shown: <span>a ship passing NOAA SanctSound site CI03, Channel Islands, California</span><br>Recorder <span>26.5 m deep in 30 m of water, 48 kHz</span></div>
+        <p>Spectrogram, waveform and spectral density are computed on demand for the visible window. Calibrated recordings read in dB re 1 µPa²/Hz; uncalibrated ones say so in red.</p>
       </div>
-      <div class="step" data-step="1">
-        <div class="k">Data tips</div>
+      <div class="scard" role="tab" tabindex="0" aria-selected="false" data-step="1">
+        <span class="sbar"><i></i></span>
+        <span class="n">02 <em>Data tips</em></span>
         <h3>Point at anything, read the level.</h3>
-        <p>Data tips snap to the spectrogram cell and report time, frequency and level in the chosen unit. The curved fringes are the ship’s sound interfering with its own reflections, closing in at the <strong>closest point of approach</strong>.</p>
+        <p>Click the spectrogram for a tip that snaps to the nearest cell and gives its time, frequency and level in the plot’s units. Shift-click adds more, drag one to move it, and every value is read again when the view changes.</p>
       </div>
-      <div class="step" data-step="2">
-        <div class="k">Measure</div>
+      <div class="scard" role="tab" tabindex="0" aria-selected="false" data-step="2">
+        <span class="sbar"><i></i></span>
+        <span class="n">03 <em>Measure</em></span>
         <h3>Band level and exposure, in a box.</h3>
-        <p>Drag a box over a time and frequency range. Blue Snapper reads every sample inside it and reports band sound pressure level, sound exposure level and the spectral peak, through the recorder’s calibration chain.</p>
-        <div class="facts" id="measure-facts"></div>
+        <p>Drag a box over a time and frequency range. Every sample inside it is read for band sound pressure level, sound exposure level and the spectral peak, through the recorder’s calibration chain.</p>
       </div>
-      <div class="step" data-step="3">
-        <div class="k">Paint filter</div>
+      <div class="scard" role="tab" tabindex="0" aria-selected="false" data-step="3">
+        <span class="sbar"><i></i></span>
+        <span class="n">04 <em>Paint filter</em></span>
         <h3>Trace a call. Remove the rest.</h3>
-        <p>Paint over a call with a brush whose width is a bandwidth. Everything outside the painted area is filtered out of the plot, the measurements, the audio you hear and the file you export.</p>
-        <div class="facts">Shown: <span>humpback whale song, NOAA PIFSC, Hawaii, 10 kHz</span></div>
+        <p>Paint over a call with a brush whose width is a bandwidth. Everything outside the painted area leaves the plot, the measurements, the audio you hear and the file you export.</p>
       </div>
     </div>
+    <div class="sdots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   </div>
 
   <div class="wrap">

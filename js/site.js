@@ -150,34 +150,83 @@
 
   const vwr = $('[data-scene="viewer"]');
   if (vwr) {
-    const steps = $$('.step', vwr), n = steps.length;
-    const viewer = SC.Viewer($('#viewer'), { cap: $('#viewer-cap'), facts: $('#measure-facts'), tabs: $$('[data-tab]', vwr) });
-    const stage = $('.stage', vwr), STEP_S = 6.5;
-    let pinned = true, auto = 0, autoT = 0;
-    const check = () => { pinned = getComputedStyle(stage).position === 'sticky'; };
-    check(); addEventListener('resize', check);
+    // the plot plays its four modes in turn while it is on screen; the cards under it show which one and how far
+    const cards = $$('.scard', vwr), n = cards.length, rail = $('.scards', vwr), dots = $$('.sdots i', vwr);
+    const viewer = SC.Viewer($('#viewer'), { ttl: $('#viewer-ttl'), sub: $('#viewer-sub'), chips: $('#viewer-chips') });
+    const STEP_S = 8.5;
+    // swiping: the reader is moving the card row sideways (finger or sideways wheel); cleared once the row settles
+    // pinned: the card the reader picked (swipe, tap, click, dot or arrow key); it loops instead of moving on to the next card
+    let auto = 0, autoT = 0, shown = -1, railK = -1, swiping = false, pinned = -1;
+    // a picked card loops over this part of its step, so it never reaches the hand-over to the next card (tips fading, the humpback fading in)
+    const LOOP = 0.93;
+    // plays whenever a real part of it is on screen; never paused by touching or scrolling
+    const onScreen = () => { const r = vwr.getBoundingClientRect(); return r.top < vh() - 80 && r.bottom > 80; };
     const prog = () => {
-      if (!pinned) {                           // unpinned: the window plays the four modes in turn while it is on screen
-        const now = performance.now(), dt = autoT ? Math.min(0.5, (now - autoT) / 1000) : 0; autoT = now;
-        if (!REDUCED) auto = (auto + dt / STEP_S) % n;
-        return clamp((REDUCED ? Math.floor(auto) + 0.95 : auto) / n, 0, 0.9999);
+      const now = performance.now(), dt = autoT ? Math.min(0.5, (now - autoT) / 1000) : 0; autoT = now;
+      if (!REDUCED && onScreen()) {
+        if (pinned < 0) auto = (auto + dt / STEP_S) % n;
+        else auto = pinned + ((auto - pinned + dt / STEP_S) % LOOP);
       }
-      autoT = 0;
-      const anchor = vh() * 0.5;               // pinned: step i + how far through it, at the middle of the screen
-      let sp = 0;
-      for (let i = 0; i < n; i++) { const r = steps[i].getBoundingClientRect(); if (r.top <= anchor) sp = i + clamp((anchor - r.top) / Math.max(1, r.height), 0, 0.999); }
-      return clamp(sp / n, 0, 0.9999);
+      return clamp((REDUCED ? Math.floor(auto) + 0.95 : auto) / n, 0, 0.9999);
     };
-    // the window's tabs: jump to that mode (unpinned) or scroll to its text (pinned)
-    $$('[data-tab]', vwr).forEach(el => el.addEventListener('click', () => {
-      const i = +el.dataset.tab;
-      if (!pinned) { auto = i + 0.05; autoT = 0; return; }
-      const r = steps[i].getBoundingClientRect();
-      smooth.to(scrollY + r.top - vh() * 0.5 + r.height * 0.3);
-    }));
-    const wrapScene = { resize: () => viewer.resize(), frame: (t, dt, p) => {
-      viewer.frame(t, dt, p, n); const k = Math.min(n - 1, Math.floor(p * n));
-      steps.forEach((s, i) => s.classList.toggle('on', !pinned || i === k));
+    const go = i => { pinned = i; auto = i + 0.001; autoT = 0; };
+    cards.forEach((c, i) => {
+      c.addEventListener('click', () => { swiping = false; go(i); });
+      c.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(i); }
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const j = (i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n; go(j); cards[j].focus({ preventScroll: true }); }
+      });
+    });
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    // phones: the cards are a sideways row; keep the playing card in view, and a swipe picks the card it lands on
+    const isRail = () => rail.scrollWidth > rail.clientWidth + 4;
+    const railTo = k => {
+      if (k === railK || swiping) return;      // never pull the row away from a swipe that is still settling
+      railK = k;
+      if (!isRail()) return;
+      const c = cards[k];
+      rail.scrollTo({ left: clamp(c.offsetLeft - (rail.clientWidth - c.offsetWidth) / 2, 0, rail.scrollWidth - rail.clientWidth), behavior: REDUCED ? 'auto' : 'smooth' });
+    };
+    // while the reader swipes, the plot switches as soon as another card is nearest the row's middle (no wait for the snap)
+    const follow = () => {
+      const mid = rail.scrollLeft + rail.clientWidth / 2;
+      let best = 0, bd = Infinity;
+      cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+      railK = best;
+      if (best !== Math.floor(auto)) go(best);
+    };
+    // once the row has settled, the swipe is over and the row may follow the autoplay again
+    let st = 0;
+    const settle = () => {
+      if (!isRail() || !swiping) return;               // the row's own scrolling
+      swiping = false;
+      follow();
+    };
+    const later = () => { clearTimeout(st); st = setTimeout(settle, 120); };
+    // a touch only counts as a swipe once it moves more sideways than up or down; a page scroll that starts on the cards is not one
+    let tx = 0, ty = 0, dir = 0;
+    rail.addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; dir = 0; }, { passive: true });
+    rail.addEventListener('touchmove', e => {
+      if (dir) return;
+      const t = e.touches[0], dx = Math.abs(t.clientX - tx), dy = Math.abs(t.clientY - ty);
+      if (dx < 8 && dy < 8) return;
+      dir = dx > dy ? 1 : -1;
+      if (dir > 0) swiping = true;
+    }, { passive: true });
+    // after any touch that was not a swipe, put the playing card back in the middle (a touch can stop the row mid-slide)
+    ['touchend', 'touchcancel'].forEach(ev => rail.addEventListener(ev, () => { if (swiping) later(); else railK = -1; }, { passive: true }));
+    rail.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) swiping = true; }, { passive: true });
+    rail.addEventListener('scroll', () => { if (swiping && isRail()) { follow(); later(); } }, { passive: true });
+    const wrapScene = { resize: () => { viewer.resize(); railK = -1; }, frame: (t, dt, p) => {
+      viewer.frame(t, dt, p, n);
+      const sp = p * n, k = Math.min(n - 1, Math.floor(sp));
+      if (k + 10 * pinned !== shown) {               // redone when the card or the picked card changes
+        shown = k + 10 * pinned;
+        cards.forEach((c, i) => { c.classList.toggle('on', i === k); c.setAttribute('aria-selected', String(i === k)); c.style.setProperty('--f', pinned < 0 && i < k ? 1 : 0); });
+        dots.forEach((d, i) => d.classList.toggle('on', i === k));
+      }
+      cards[k].style.setProperty('--f', Math.min(1, (sp - k) / (pinned === k ? LOOP : 1)).toFixed(4));
+      railTo(k);
     } };
     add(vwr, wrapScene, prog);
   }
