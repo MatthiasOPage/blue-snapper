@@ -81,7 +81,7 @@
         <div class="vt"><span class="ttl" id="viewer-ttl">Ship passage</span><span class="sub" id="viewer-sub"></span></div>
         <div class="chips" id="viewer-chips"></div>
       </div>
-      <canvas id="viewer" role="img" aria-label="Spectrogram of a ship passing a hydrophone, then a humpback whale song being traced with a paint filter."></canvas>
+      <canvas id="viewer" role="img" aria-label="Spectrogram of a ship passing a hydrophone with data tips and a measurement box, a humpback whale song traced with a paint filter, then the ship again with derived band-level and spectral-centroid strips."></canvas>
     </div>
     <div class="scards" role="tablist" aria-label="Data Viewer tools">
       <div class="scard" role="tab" tabindex="0" aria-selected="true" data-step="0">
@@ -108,13 +108,33 @@
         <h3>Trace a call. Remove the rest.</h3>
         <p>Paint over a call with a brush whose width is a bandwidth. Everything outside the painted area leaves the plot, the measurements, the audio you hear and the file you export.</p>
       </div>
+      <div class="scard" role="tab" tabindex="0" aria-selected="false" data-step="4">
+        <span class="sbar"><i></i></span>
+        <span class="n">05 <em>Derived products</em></span>
+        <h3>Turn a clip into a time series.</h3>
+        <p>Band level, spectral shape, kurtosis or crest factor per frame, as strips on the spectrogram’s time axis, with optional running statistics. Levels carry the calibration, like a measurement.</p>
+      </div>
     </div>
-    <div class="sdots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="sdots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 
   <div class="wrap">
+    <div class="cmp-wrap">
+      <div>
+        <p class="eyebrow reveal"><b>↳</b><span class="ln"></span>Compare</p>
+        <h3 class="reveal" style="font-size:clamp(30px,2.8vw,46px)">Clips side by side, on shared axes.</h3>
+        <p class="lede reveal" style="font-size:17px;margin-top:18px">Compare holds up to 12 clips at once, with zoom and pan linked across them. Stack overlays their spectra on one set of axes, each clip in its own color, and a table compares levels against the active clip.</p>
+        <div class="facts reveal" id="cmp-facts"></div>
+      </div>
+      <div class="cmp-panel">
+        <div class="cmp-leg" id="cmp-leg" aria-label="Legend"></div>
+        <div class="panel"><canvas id="cmp" role="img" aria-label="Power spectral densities of a ship passage, a sonar encounter, blue whale calls and quiet ambient sound on shared logarithmic frequency axes, in dB re 1 micropascal squared per hertz."></canvas></div>
+        <div class="cmp-tw"><table class="cmp-t" id="cmp-table" aria-label="Levels of the compared clips"></table></div>
+      </div>
+    </div>
+
     <div class="trio">
-      <div class="reveal"><span class="ix">COMPARE</span><h3>Up to 12 clips, linked.</h3><p>Stack waveforms and spectra on shared axes, link zoom and pan across plots, and compare levels against the active clip.</p></div>
+      <div class="reveal"><span class="ix">EXPORT</span><h3>Exactly what you heard.</h3><p>Raw samples copied bit for bit, or the playback version as heard; figures, and batch exports with sidecars and a manifest.</p></div>
       <div class="reveal" style="--d:90ms"><span class="ix">REVIEW</span><h3>Keyboard-speed review.</h3><p>Step through clips, play the annotated event, and sort into groups, favorites, notes and tags without leaving the keys.</p></div>
       <div class="reveal" style="--d:180ms"><span class="ix">IMPORT</span><h3>Bring your own recordings.</h3><p>WAV, FLAC, MP3 and raw files, event tables, calibration curves and true recording rates, into libraries of your own.</p></div>
     </div>

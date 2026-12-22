@@ -309,22 +309,22 @@
       }
     }
     function mmss(s) { const m = Math.floor(s / 60), r = s - m * 60; return `${String(m).padStart(2, '0')}:${r.toFixed(0).padStart(2, '0')}`; }
-    function axes(pl, v, unit, red) {
+    function axes(pl, v, unit, red, tb) {             // tb: y of the time labels when strips sit under the plot
       ctx.font = font(10.5, 400, true); ctx.fillStyle = C.ink3; ctx.strokeStyle = C.line; ctx.lineWidth = 1;
       ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       const span = v.t1 - v.t0, stepT = [5, 10, 15, 30, 60, 120].find(q => q / span * pl.w >= 62) || 120;
       for (let s = Math.ceil(v.t0 / stepT) * stepT; s <= v.t1; s += stepT) {
         const x = pl.x + (s - v.t0) / span * pl.w;
-        ctx.fillRect(x, pl.y + pl.h, 1, 4); ctx.fillText(mmss(s), x, pl.y + pl.h + 8);
+        ctx.fillRect(x, pl.y + pl.h, 1, 4); ctx.fillText(mmss(s), x, (tb || pl.y + pl.h) + 8);
       }
       ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       const stepF = [100, 250, 500, 1000].find(q => q / (v.f1 - v.f0) * pl.h >= 24) || 1000;
-      for (let f = 0; f <= v.f1; f += stepF) {
+      for (let f = tb ? stepF : 0; f <= v.f1; f += stepF) {            // with strips below, no 0 Hz label (it would meet theirs)
         const y = pl.y + pl.h - (f - v.f0) / (v.f1 - v.f0) * pl.h;
         ctx.fillRect(pl.x - 4, y, 4, 1); ctx.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, pl.x - 8, y);
       }
       ctx.save(); ctx.translate(pl.x - 40, pl.y + pl.h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText(pl.h < 130 ? 'Hz' : 'Frequency (Hz)', 0, 0); ctx.restore();
-      ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('Time from clip start (mm:ss)', pl.x + pl.w / 2, pl.y + pl.h + 22);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('Time from clip start (mm:ss)', pl.x + pl.w / 2, (tb || pl.y + pl.h) + 22);
       // colorbar
       const cb = { x: pl.x + pl.w + 16, y: pl.y, w: 9, h: pl.h };
       ctx.fillStyle = grad(ctx, 0, cb.y + cb.h, 0, cb.y, MAGMA); ctx.fillRect(cb.x, cb.y, cb.w, cb.h);
@@ -333,6 +333,40 @@
       ctx.save(); ctx.translate(cb.x + 40, cb.y + cb.h / 2); ctx.rotate(Math.PI / 2); ctx.textAlign = 'center';
       ctx.fillStyle = red ? C.red : C.ink3;
       ctx.fillText(ctx.measureText(unit).width < cb.h - 8 ? unit : red ? 'dBFS' : 'dB', 0, 0); ctx.restore();
+    }
+    // a derived-product strip under the spectrogram, on its time axis: the series drawn up to g (0-1); returns a function
+    // that draws the product's name, called after the playhead so the name sits on top of it
+    const DV = D.derived;
+    function strip(b, v, pr, key, name, color, g, a) {
+      const y = pr[key], n = y.length, T = DV.t;
+      let lo = Infinity, hi = -Infinity;
+      for (const q of y) { if (q < lo) lo = q; if (q > hi) hi = q; }
+      const pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
+      const X = tt => b.x + (tt - v.t0) / (v.t1 - v.t0) * b.w, Y = q => b.y + b.h - (q - lo) / (hi - lo) * b.h;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = 'rgba(255,255,255,.025)'; ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.strokeStyle = C.line2; ctx.lineWidth = 1; ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
+      // two values on the axis (bottom and top of the series) and the unit
+      ctx.font = font(10, 400, true); ctx.fillStyle = C.ink3; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      const lab = q => pr.unit === 'Hz' ? (q >= 1000 ? `${(q / 1000).toFixed(1)}k` : q.toFixed(0)) : q.toFixed(0);
+      const q0 = lo + pad, q1 = hi - pad;
+      ctx.fillText(lab(q1), b.x - 8, Y(q1)); ctx.fillText(lab(q0), b.x - 8, Y(q0));
+      ctx.save(); ctx.translate(b.x - 40, b.y + b.h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText(pr.unit === 'Hz' ? 'Hz' : 'dB', 0, 0); ctx.restore();
+      // the series, drawn in from the left
+      ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w * g, b.h); ctx.clip();
+      ctx.strokeStyle = color; ctx.lineWidth = key === 'y' ? 1.2 : 1.8; ctx.lineJoin = 'round'; ctx.beginPath();
+      for (let i = 0; i < n; i++) { const px = X(T[i]), py = Y(y[i]); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+      ctx.stroke(); ctx.restore();
+      ctx.globalAlpha = 1;
+      // the product's name, as the app writes it
+      return () => {
+        ctx.globalAlpha = a;
+        ctx.font = font(10, 500, true); ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        const nw = ctx.measureText(name).width;
+        ctx.fillStyle = 'rgba(4,6,10,.88)'; ctx.fillRect(b.x + 6, b.y + 5, nw + 12, 16);
+        ctx.fillStyle = C.ink2; ctx.fillText(name, b.x + 12, b.y + 8);
+        ctx.globalAlpha = 1;
+      };
     }
     function toXY(pl, v, t, f) { return [pl.x + (t - v.t0) / (v.t1 - v.t0) * pl.w, pl.y + pl.h - (f - v.f0) / (v.f1 - v.f0) * pl.h]; }
     function drawImg(im, sp, pl, v) {                 // view v (t0..t1, f0..f1) out of image covering sp.t0..t1, 0..f1
@@ -367,24 +401,45 @@
         const pl = { x: 58, y: 16, w: Math.max(40, W - 58 - 74), h: Math.max(40, H - 16 - 44) };
         const sp = clamp(p * n, 0, n - 0.001), step = Math.floor(sp), lp = sp - step;
         const small = pl.h < 230 || pl.w < 430;
-        const toHb = sstep(2.965, 3.0, sp);              // quick fade at the end of Measure; a jump to Paint shows the humpback at once
+        // the humpback for Paint (step 3): quick fades at the end of Measure and at the end of Paint, so a jump to either
+        // shows its clip at once
+        const toHb = sstep(2.965, 3.0, sp) * (1 - sstep(3.965, 4.0, sp));
+        // derived strips (step 4): the spectrogram gives up room at the bottom for them
+        const nS = small ? 1 : 2, sh = small ? 52 : clamp(pl.h * 0.16, 56, 82), sgap = small ? 9 : 10;
+        const dA = step === 4 ? eOut(clamp((sp - 4) / 0.03, 0, 1)) : 0;
+        const plS = dA > 0 ? { x: pl.x, y: pl.y, w: pl.w, h: pl.h - nS * (sh + sgap) * dA } : pl;
+        const plF = pl;                                  // the whole plot area (spectrogram + strips)
         caption(toHb > 0.5 ? 1 : 0);
         // ------------------------------------------------ ship
         if (toHb < 1) {
           const v = { t0: S.t0, t1: S.t1, f0: 0, f1: S.f1, vmin: S.vmin, vmax: S.vmax };
           ctx.globalAlpha = 1 - toHb;
           const rev = REDUCED ? 1 : eOut(clamp(sp / 0.32, 0, 1));
+          const pl = plS;                               // the ship's plot (shorter while the strips are shown)
           ctx.save(); ctx.beginPath(); ctx.rect(pl.x, pl.y, pl.w * rev, pl.h); ctx.clip();
           drawImg(ship, S, pl, v); ctx.restore();
           if (rev < 1) { ctx.fillStyle = C.amber; ctx.fillRect(pl.x + pl.w * rev - 1, pl.y, 2, pl.h); }
-          axes(pl, v, S.unit, false);
-          // playhead
+          axes(pl, v, S.unit, false, dA > 0.5 ? plF.y + plF.h : 0);
+          // derived strips
+          const ph = REDUCED ? 0.5 : ((t / 16) % 1);
+          const names = [];
+          if (dA > 0) {
+            const g = REDUCED ? 1 : eOut(clamp((sp - 4.03) / 0.22, 0, 1));
+            const [p0, p1] = DV.products;
+            const y0 = pl.y + pl.h + sgap;
+            names.push(strip({ x: pl.x, y: y0, w: pl.w, h: sh }, v, p0, 'y', small ? 'Band level · 50–1k Hz' : 'Band level · 50–1,000 Hz', C.amber, g, dA * (1 - toHb)));
+            if (nS > 1) names.push(strip({ x: pl.x, y: y0 + sh + sgap, w: pl.w, h: sh }, v, p1, 'mean',
+              `Running mean (${DV.T} s) of spectral centroid · 50–2,500 Hz`, C.cyan, g, dA * (1 - toHb)));
+            ctx.globalAlpha = 1 - toHb;
+          }
+          // playhead (through the strips when they are shown)
           if (rev >= 1) {
-            const ph = REDUCED ? 0.5 : ((t / 16) % 1);
-            const x = pl.x + ph * pl.w;
-            ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(x, pl.y, 1, pl.h);
+            const x = pl.x + ph * pl.w, yb = dA > 0 ? plF.y + plF.h : pl.y + pl.h;
+            ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(x, pl.y, 1, yb - pl.y);
             ctx.beginPath(); ctx.moveTo(x - 5, pl.y - 6); ctx.lineTo(x + 5, pl.y - 6); ctx.lineTo(x, pl.y); ctx.fill();
           }
+          names.forEach(f => f());                        // strip names over the playhead
+          ctx.globalAlpha = 1 - toHb;
           // data tips (step 1, kept faint afterwards)
           const tipA = sstep(0.97, 1.0, sp) * (1 - sstep(1.94, 2.02, sp));
           if (tipA > 0.01) {
@@ -397,7 +452,7 @@
             });
           }
           // measure box (step 2)
-          const mA = sstep(1.99, 2.015, sp);
+          const mA = sstep(1.99, 2.015, sp) * (1 - sstep(2.94, 2.99, sp));
           if (mA > 0.01) {
             const g = eOut(clamp((sp - 2) / 0.06, 0, 1));            // the box opens in about half a second
             const tc = (M.t0 + M.t1) / 2, fc = (M.f0 + M.f1) / 2;
@@ -488,6 +543,121 @@
             ctx.fillStyle = C.amber; ctx.fillText(txt, pl.x + 24, pl.y + 20);
           }
           ctx.globalAlpha = 1;
+        }
+      }
+    };
+  }
+
+  /* ================================================================ Compare: spectra of four clips on shared axes */
+  function Compare(cv, ui) {
+    const ctx = cv.getContext('2d'), Dc = D.compare, R = Dc.rows;
+    // the app's Stack colors (slots gold, coral, violet, teal), checked for color-vision separation on this background;
+    // the legend, the table and the hover readout name every line, never color alone
+    const COL = ['#d28e05', '#eb6263', '#9887ef', '#00a888'];
+    const F0 = Dc.band[0], F1 = Dc.band[1];
+    let W = 0, H = 0, dpr = 1, act = 0, hov = -1, hx = null, started = null;
+    let lo = Infinity, hi = -Infinity;
+    R.forEach(r => r.psd.forEach(q => { if (q < lo) lo = q; if (q > hi) hi = q; }));
+    lo = Math.floor(lo / 10) * 10; hi = Math.ceil(hi / 10) * 10;
+    const pl = { x: 0, y: 0, w: 0, h: 0 };
+    const X = f => pl.x + Math.log(f / F0) / Math.log(F1 / F0) * pl.w;
+    const Fx = x => F0 * Math.pow(F1 / F0, (x - pl.x) / pl.w);
+    const Y = q => pl.y + pl.h - (q - lo) / (hi - lo) * pl.h;
+    const at = (r, f) => {                            // PSD of row r at frequency f (log-frequency interpolation)
+      const F = r.f; if (f < F[0] || f > F[F.length - 1]) return null;
+      let a = 0, b = F.length - 1;
+      while (b - a > 1) { const m = (a + b) >> 1; if (F[m] <= f) a = m; else b = m; }
+      const u = F[b] === F[a] ? 0 : Math.log(f / F[a]) / Math.log(F[b] / F[a]);
+      return lerp(r.psd[a], r.psd[b], u);
+    };
+    // legend and table: click makes a clip active, hover brings its line forward (as the app's Stack legend and table)
+    const sgn = d => (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d).toFixed(1);
+    function setAct(i) { act = i; table(); legend(); }
+    function legend() {
+      if (!ui.legend) return;
+      ui.legend.innerHTML = R.map((r, i) => `<button type="button" data-i="${i}" class="${i === act ? 'act' : ''}" aria-pressed="${i === act}"><span class="sw" style="background:${COL[i]}"></span>${r.name}</button>`).join('');
+      ui.legend.querySelectorAll('button').forEach(bt => {
+        const i = +bt.dataset.i;
+        bt.addEventListener('click', () => setAct(i));
+        bt.addEventListener('pointerenter', () => { hov = i; });
+        bt.addEventListener('pointerleave', () => { hov = -1; });
+      });
+    }
+    function table() {
+      if (!ui.table) return;
+      const A = R[act];
+      ui.table.innerHTML = `<thead><tr><th>Clip</th><th>Site</th><th class="opt">Range</th><th class="num">SPL</th><th class="num opt">PSD peak</th><th class="num">ΔSPL</th></tr></thead><tbody>` +
+        R.map((r, i) => `<tr data-i="${i}" tabindex="0" class="${i === act ? 'act' : ''}" aria-selected="${i === act}"><td><span class="sw" style="background:${COL[i]}"></span>${r.name}</td>` +
+          `<td>${r.site}<span class="opt"> · ${r.start_utc.slice(0, 7)}</span></td><td class="opt">${r.why}</td><td class="num">${r.spl.toFixed(1)}</td>` +
+          `<td class="num opt">${fmt(r.peak_hz)} Hz · ${r.peak_psd.toFixed(1)}</td><td class="num">${i === act ? 'active' : sgn(r.spl - A.spl)}</td></tr>`).join('') +
+        `</tbody><caption>SPL ${fmt(F0)} Hz–${fmt(F1 / 1000)} kHz in dB re 1 µPa; PSD peak in dB re 1 µPa²/Hz; ΔSPL against the active clip</caption>`;
+      ui.table.querySelectorAll('tbody tr').forEach(tr => {
+        const i = +tr.dataset.i;
+        tr.addEventListener('click', () => setAct(i));
+        tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setAct(i); ui.table.querySelector(`tr[data-i="${i}"]`).focus(); } });
+        tr.addEventListener('pointerenter', () => { hov = i; });
+        tr.addEventListener('pointerleave', () => { hov = -1; });
+      });
+    }
+    table(); legend();
+    if (ui.facts) ui.facts.innerHTML = `Calibrated clips share <span>${Dc.unit}</span>. Add an uncalibrated clip and every line switches to dB re full scale, in red.`;
+    // hover: a frequency cursor with every clip's value
+    const setX = e => { const r = cv.getBoundingClientRect(); const x = e.clientX - r.left; hx = x >= pl.x && x <= pl.x + pl.w ? x : null; };
+    cv.addEventListener('pointermove', setX);
+    cv.addEventListener('pointerdown', setX);
+    cv.addEventListener('pointerleave', () => { hx = null; });
+    return {
+      resize() {
+        ({ W, H, dpr } = fit(cv));
+        const sm = W < 520;
+        Object.assign(pl, { x: sm ? 46 : 60, y: 18, w: Math.max(40, W - (sm ? 46 : 60) - 16), h: Math.max(40, H - 18 - (sm ? 40 : 46)) });
+      },
+      frame(t) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+        if (started == null) { const r = cv.getBoundingClientRect(); if (r.top < innerHeight * 0.85 && r.bottom > 0) started = t; }
+        const el = started == null ? 0 : t - started;
+        // grid and axes (recessive)
+        ctx.font = font(10.5, 400, true); ctx.lineWidth = 1;
+        const dec = [10, 100, 1000, 10000], minor = [20, 50, 200, 500, 2000, 5000, 20000];
+        ctx.strokeStyle = C.line;
+        for (const f of [...dec, ...minor]) { if (f < F0 || f > F1) continue; const x = Math.round(X(f)) + 0.5; ctx.beginPath(); ctx.moveTo(x, pl.y); ctx.lineTo(x, pl.y + pl.h); ctx.stroke(); }
+        const stepY = (hi - lo) / 10 * 18 <= pl.h / 3 ? 10 : 20;
+        for (let q = lo; q <= hi; q += stepY) { const y = Math.round(Y(q)) + 0.5; ctx.beginPath(); ctx.moveTo(pl.x, y); ctx.lineTo(pl.x + pl.w, y); ctx.stroke(); }
+        ctx.fillStyle = C.ink3; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        for (const f of dec) ctx.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, X(f), pl.y + pl.h + 7);
+        ctx.fillText('Frequency (Hz)', pl.x + pl.w / 2, pl.y + pl.h + 22);
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        for (let q = lo; q <= hi; q += stepY) ctx.fillText(`${q}`, pl.x - 8, Y(q));
+        ctx.save(); ctx.translate(pl.x - (W < 520 ? 34 : 44), pl.y + pl.h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center';
+        ctx.fillText(W < 520 ? 'dB re 1 µPa²/Hz' : 'PSD, dB re 1 µPa²/Hz', 0, 0); ctx.restore();
+        // lines: drawn in one after another, the active one last and thicker; a hovered table row stands out
+        const ord = R.map((r, i) => i).filter(i => i !== act).concat(act);
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        for (const i of ord) {
+          const r = R[i], g = REDUCED ? 1 : eOut(clamp((el - i * 0.3) / 1.2, 0, 1));
+          if (g <= 0) continue;
+          const fEnd = Math.exp(Math.log(r.f[0]) + (Math.log(r.f[r.f.length - 1]) - Math.log(r.f[0])) * g);
+          ctx.globalAlpha = hov >= 0 && hov !== i ? 0.28 : i === act ? 1 : 0.85;
+          ctx.strokeStyle = C.bg1; ctx.lineWidth = i === act ? 5.5 : 4.5;          // a surface ring where lines cross
+          const path = new Path2D(); let first = true;
+          for (let k = 0; k < r.f.length && r.f[k] <= fEnd; k++) { const x = X(r.f[k]), y = Y(r.psd[k]); first ? path.moveTo(x, y) : path.lineTo(x, y); first = false; }
+          ctx.stroke(path);
+          ctx.strokeStyle = COL[i]; ctx.lineWidth = i === act ? 2.6 : 1.8; ctx.stroke(path);
+        }
+        ctx.globalAlpha = 1;
+        // frequency cursor
+        if (hx != null && el > 1.2) {
+          const f = Fx(hx), vals = R.map((r, i) => [i, at(r, f)]).filter(v => v[1] != null).sort((a, b) => b[1] - a[1]);
+          ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(Math.round(hx) + 0.5, pl.y); ctx.lineTo(Math.round(hx) + 0.5, pl.y + pl.h); ctx.stroke();
+          for (const [i, q] of vals) { ctx.fillStyle = C.bg1; ctx.beginPath(); ctx.arc(hx, Y(q), 5, 0, TAU); ctx.fill(); ctx.fillStyle = COL[i]; ctx.beginPath(); ctx.arc(hx, Y(q), 3.5, 0, TAU); ctx.fill(); }
+          ctx.font = font(11, 500, true);
+          const head = `${f >= 1000 ? (f / 1000).toFixed(f >= 10000 ? 1 : 2) + ' kHz' : fmt(f) + ' Hz'}`;
+          const lines = vals.map(([i, q]) => [i, `${R[i].name}  ${q.toFixed(1)} dB`]);
+          const w = Math.max(ctx.measureText(head).width, ...lines.map(l => ctx.measureText(l[1]).width + 16)) + 18, h = 24 + lines.length * 16;
+          const bx = hx + 14 + w <= pl.x + pl.w ? hx + 14 : hx - 14 - w, by = pl.y + 8;
+          ctx.fillStyle = 'rgba(4,6,10,.9)'; ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.roundRect(bx, by, w, h, 4); ctx.fill(); ctx.stroke();
+          ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = C.ink2; ctx.fillText(head, bx + 9, by + 7);
+          lines.forEach(([i, s], k) => { ctx.fillStyle = COL[i]; ctx.fillRect(bx + 9, by + 27 + k * 16, 8, 3); ctx.fillStyle = C.ink; ctx.fillText(s, bx + 25, by + 22 + k * 16); });
         }
       }
     };
@@ -669,13 +839,13 @@
     const zs = keep.map(i => P.depths[i]);
     const pick = a => keep.map(i => a[i]);
     const ann = { c: pick(P.c), t: pick(P.t), s: pick(P.s), sig: pick(P.sig) };
-    const mon = Array.from({ length: 12 }, (_, m) => ({ c: pick(P.months[m + 1].c), t: pick(P.months[m + 1].t) }));
+    const mon = Array.from({ length: 12 }, (_, m) => { const M = P.months[m + 1]; return { c: pick(M.c), t: pick(M.t), s: pick(M.s), sig: pick(M.sig) }; });
     const rangeOf = arrs => { let a = Infinity, b = -Infinity; arrs.forEach(r => r.forEach(v => { if (v != null) { a = Math.min(a, v); b = Math.max(b, v); } })); const pad = (b - a) * 0.08; return [a - pad, b + pad]; };
     const plots = [
       { key: 'c', title: 'Sound speed', unit: 'm/s', r: rangeOf([ann.c, ...mon.map(m => m.c)]), month: true, d: 0 },
       { key: 't', title: 'Temperature', unit: '°C', r: rangeOf([ann.t, ...mon.map(m => m.t)]), month: true, d: 1 },
-      { key: 's', title: 'Salinity', unit: 'PSS-78', r: rangeOf([ann.s]), month: false, d: 2 },
-      { key: 'sig', title: 'Density σθ', unit: 'kg/m³', r: rangeOf([ann.sig]), month: false, d: 2 }
+      { key: 's', title: 'Salinity', unit: 'PSS-78', r: rangeOf([ann.s, ...mon.map(m => m.s)]), month: true, d: 2 },
+      { key: 'sig', title: 'Density σθ', unit: 'kg/m³', r: rangeOf([ann.sig, ...mon.map(m => m.sig)]), month: true, d: 2 }
     ];
     const MO = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
     if (ui.months) ui.months.innerHTML = MO.map(() => '<i></i>').join('');
@@ -712,11 +882,9 @@
             arr.forEach((v, k) => { if (v == null) { pen = false; return; } const px = X(v), py = Y(zs[k]); pen ? ctx.lineTo(px, py) : ctx.moveTo(px, py); pen = true; });
             ctx.stroke(); ctx.setLineDash([]);
           };
-          if (pp.month) {
-            line(ann[pp.key], 'rgba(155,167,180,.45)', 1, [3, 3]);
-            const A = mon[m0][pp.key], B = mon[m1][pp.key];
-            line(A.map((v, k) => (v == null || B[k] == null ? null : lerp(v, B[k], a))), C.amber, 2);
-          } else line(ann[pp.key], C.cyan, 2);
+          line(ann[pp.key], 'rgba(155,167,180,.45)', 1, [3, 3]);
+          const A = mon[m0][pp.key], B = mon[m1][pp.key];
+          line(A.map((v, k) => (v == null || B[k] == null ? null : lerp(v, B[k], a))), C.amber, 2);
           if (pp.key === 'c' && P.metrics.axis_depth_m <= ZM) {
             const y = Y(P.metrics.axis_depth_m);
             ctx.strokeStyle = 'rgba(143,220,255,.5)'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + pw, y); ctx.stroke(); ctx.setLineDash([]);
@@ -724,7 +892,13 @@
           }
         });
         ctx.font = font(10, 400, true); ctx.fillStyle = C.ink3; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-        ctx.fillText('amber: month · dashed: annual mean · cyan: annual (no monthly salinity shown)', left, H - 6);
+        // the longest wording that fits the panel
+        const cap = ['amber: month · dashed: annual mean · below 1,500 m: seasonal mean (WOA23 has no monthly fields there)',
+          'amber: month · dashed: annual mean · below 1,500 m: seasonal mean', 'month: amber · annual: dashed · seasonal below 1,500 m',
+          'month: amber · annual: dashed'];
+        let ci = 0; ctx.font = font(W < 560 ? 9 : 10, 400, true);
+        while (ci < cap.length - 1 && ctx.measureText(cap[ci]).width > W - 20) ci++;
+        ctx.fillText(cap[ci], W < 560 ? 10 : left, H - 6);
       }
     };
   }
@@ -1137,5 +1311,5 @@
     };
   }
 
-  window.BS_SCENES = { Globe, Viewer, Ocean, Profiles, Flow, Sea, Track, Acomms, Region, Relief };
+  window.BS_SCENES = { Globe, Viewer, Compare, Ocean, Profiles, Flow, Sea, Track, Acomms, Region, Relief };
 })();

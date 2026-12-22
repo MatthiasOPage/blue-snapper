@@ -230,6 +230,7 @@
     } };
     add(vwr, wrapScene, prog);
   }
+  add($('#cmp'), SC.Compare($('#cmp'), { table: $('#cmp-table'), facts: $('#cmp-facts'), legend: $('#cmp-leg') }), () => 0);
   const ocs = $('[data-scene="ocean"]');
   add(ocs, SC.Ocean($('#oc-map'), $('#oc-sec'), $('#oc-km')), pinProg(ocs));
   add($('#profiles'), SC.Profiles($('#profiles'), { mo: $('#pr-mo'), months: $('#pr-months'), facts: $('#pr-facts') }), () => 0);
