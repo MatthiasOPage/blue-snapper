@@ -132,6 +132,25 @@
     <div class="sdots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 
+  <!-- metadata: the sidecars of the two recordings in the viewer -->
+  <div class="wrap subhead" id="metadata">
+    <p class="eyebrow reveal"><b>↳</b><span class="ln"></span>Metadata</p>
+    <h3 class="subh reveal">Every recording explains itself.</h3>
+    <p class="lede side reveal">Each recording carries a JSON sidecar, copied with every export: where the recorder sat, how it was calibrated, how the event was found, what to watch out for, and the license.</p>
+  </div>
+  <div class="wrap">
+    <div class="device meta reveal">
+      <div class="meta-head">
+        <div class="tabs" role="tablist" aria-label="Recording">
+          <button role="tab" aria-selected="true" data-meta="ship">Ship passage</button>
+          <button role="tab" aria-selected="false" data-meta="humpback">Humpback whale song</button>
+        </div>
+        <div class="meta-file" id="meta-file"></div>
+      </div>
+      <div class="meta-grid" id="meta-grid"></div>
+    </div>
+  </div>
+
   <div class="wrap">
     <div class="cmp-wrap">
       <div>

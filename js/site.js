@@ -120,10 +120,38 @@
     }
   }
   $('#n-ac').textContent = D.ledger.acoustic.filter(r => !r.modeled).length; $('#n-oc').textContent = D.ledger.ocean.length;
-  $$('.tabs button').forEach(b => b.addEventListener('click', () => {
-    $$('.tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b))); ledger(b.dataset.led);
+  $$('[data-led]').forEach(b => b.addEventListener('click', () => {
+    $$('[data-led]').forEach(x => x.setAttribute('aria-selected', String(x === b))); ledger(b.dataset.led);
   }));
   ledger('acoustic');
+
+  /* ------------------------------------------------ metadata: the viewer recordings' sidecars */
+  const mg = $('#meta-grid');
+  if (D.meta && mg) {
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const wide = matchMedia('(min-width: 641px)'), three = matchMedia('(min-width: 1101px)');
+    let cur = 'ship';
+    function meta(k) {
+      const m = D.meta[k], was = {};
+      mg.querySelectorAll('details').forEach(d => { was[d.dataset.i] = d.open; });
+      cur = k;
+      $('#meta-file').textContent = `${m.file} · ${m.kb} KB`;
+      // wide screens: every group open; phones: open groups stay open across a switch, the first one at the start
+      const grp = (g, i) => `<details class="meta-g" data-i="${i}"${wide.matches || (i in was ? was[i] : i === 0) ? ' open' : ''}>` +
+        `<summary><span class="ix">${esc(g.t)}</span></summary><dl>` +
+        g.rows.map(([l, v, n, full, c]) => `<dt>${esc(l)}</dt><dd${c ? ` class="${c}"` : ''}${full ? ` title="${esc(full)}"` : ''}>${esc(v)}` +
+          (n ? `<span class="nt">${esc(n)}</span>` : '') + '</dd>').join('') + '</dl></details>';
+      // columns of paired groups (recorder + calibration, recording + quality, annotation + source); one column on phones
+      const cols = three.matches ? [[0, 1], [2, 3], [4, 5]] : wide.matches ? [[0, 1, 3], [2, 4, 5]] : [[0, 1, 2, 3, 4, 5]];
+      mg.innerHTML = cols.map(c => '<div class="meta-col">' + c.filter(i => m.groups[i]).map(i => grp(m.groups[i], i)).join('') + '</div>').join('');
+    }
+    $$('[data-meta]').forEach(b => b.addEventListener('click', () => {
+      $$('[data-meta]').forEach(x => x.setAttribute('aria-selected', String(x === b))); meta(b.dataset.meta);
+    }));
+    mg.addEventListener('click', e => { if (wide.matches && e.target.closest('summary')) e.preventDefault(); });
+    [wide, three].forEach(q => q.addEventListener('change', () => { mg.innerHTML = ''; meta(cur); }));
+    meta('ship');
+  }
 
   /* ------------------------------------------------ scenes */
   const scenes = [];

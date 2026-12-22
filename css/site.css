@@ -170,6 +170,33 @@ h3.subh { font-size: clamp(30px, 2.8vw, 46px); }
   display: flex; flex-direction: column;
 }
 
+/* Metadata: the sidecars of the viewer's recordings, one group per part of the record */
+.meta-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.meta-file { font-family: var(--mono); font-size: 11px; color: var(--ink3); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.meta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+.meta-col { background: #080c11; min-width: 0; }
+.meta-g { padding: 22px 24px 24px; }
+.meta-g + .meta-g { border-top: 1px solid var(--line); }
+.meta-g summary { list-style: none; display: flex; align-items: center; justify-content: space-between; cursor: default; }
+.meta-g summary::-webkit-details-marker { display: none; }
+.meta-g .ix { font-family: var(--mono); font-size: 11px; color: var(--blue); letter-spacing: .16em; text-transform: uppercase; }
+.meta-g dl { margin: 4px 0 0; }
+.meta-g dt { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink3); margin-top: 12px; }
+.meta-g dd { margin: 3px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
+.meta-g dd .nt { display: block; font-size: 13px; color: var(--ink3); margin-top: 2px; }
+.meta-g dd.r { color: var(--red); }
+@media (max-width: 1100px) { .meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .meta-head { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 14px; }
+  .meta-head .meta-file { max-width: 100%; }
+  .meta-grid { grid-template-columns: minmax(0, 1fr); }
+  .meta-g { padding: 16px 18px; }
+  .meta-g summary { cursor: pointer; }
+  .meta-g summary::after { content: "+"; font-family: var(--mono); font-size: 16px; color: var(--ink3); }
+  .meta-g[open] summary::after { content: "\2212"; }
+  .meta-g[open] summary { margin-bottom: 2px; }
+}
+
 /* Data Viewer story: the plot, then four cards that play in turn (a swipeable row on phones) */
 .story { margin-bottom: 0; }
 .vhead { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 13px 18px; border-bottom: 1px solid var(--line); }
