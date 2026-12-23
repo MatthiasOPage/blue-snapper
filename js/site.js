@@ -279,6 +279,107 @@
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => scenes.forEach(s => s.scene.resize()));
 
+  /* ------------------------------------------------ gallery: two drifting rows, drag to move, select to enlarge */
+  (() => {
+    const gal = $('#gal'); if (!gal) return;
+    const items = $$('.gal-item', gal);                                    // the originals, in reading order
+    items.forEach((f, i) => { f.dataset.i = i; });
+    const SPEED = 30;                                                      // drift, px per second
+    const rows = $$('.gal-row', gal).map(row => {
+      const track = $('.gal-track', row), set = [...track.children];
+      if (!REDUCED) for (let k = 0; k < 2; k++) set.forEach(f => {      // three copies: drift + drag stay inside them
+        const c = f.cloneNode(true); c.setAttribute('aria-hidden', 'true'); $('button', c).tabIndex = -1; track.appendChild(c);
+      });
+      return { row, track, shift: $('.gal-shift', row), n: set.length, p: 0, x: 0, hover: false, drag: false, focus: false, raf: 0 };
+    });
+    const hold = r => r.row.classList.toggle('hold', r.hover || r.drag || r.focus);
+    const put = (r, x) => { r.x = r.p ? (((x % r.p) + r.p) % r.p) - r.p : 0; r.shift.style.setProperty('--x', r.x.toFixed(1) + 'px'); };
+    if (REDUCED) gal.classList.add('static');
+    else {
+      const pad = parseFloat(getComputedStyle($('.wrap')).paddingLeft) || 0;
+      const size = () => rows.forEach(r => {
+        const k = r.track.children, first = !r.p; r.p = k[r.n].offsetLeft - k[0].offsetLeft;
+        r.track.style.setProperty('--p', r.p + 'px'); r.track.style.setProperty('--dur', (r.p / SPEED).toFixed(1) + 's');
+        put(r, first ? pad : r.x);                                           // start with the first picture at the page margin
+      });
+      size(); new ResizeObserver(size).observe(gal);
+      new IntersectionObserver(es => es.forEach(e => gal.classList.toggle('run', e.isIntersecting)), { rootMargin: '300px 0px' }).observe(gal);
+      rows.forEach(r => {
+        const R = r.row;
+        R.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { r.hover = true; hold(r); } });
+        R.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { r.hover = false; hold(r); } });
+        R.addEventListener('focusin', e => {                               // keyboard focus: stop and keep the picture in view
+          R.scrollLeft = 0;
+          if (!e.target.matches(':focus-visible')) return;                 // a mouse or touch press is not keyboard focus
+          r.focus = true; hold(r);
+          const a = e.target.getBoundingClientRect(), b = R.getBoundingClientRect(), m = 40;
+          if (a.left < b.left + m) put(r, r.x + (b.left + m - a.left)); else if (a.right > b.right - m) put(r, r.x - (a.right - b.right + m));
+        });
+        R.addEventListener('focusout', () => { r.focus = false; hold(r); });
+        let id = null, x0 = 0, s0 = 0, moved = false, lx = 0, lt = 0, v = 0;
+        R.addEventListener('pointerdown', e => {
+          if (e.button !== 0) return;
+          cancelAnimationFrame(r.raf); id = e.pointerId; x0 = lx = e.clientX; lt = e.timeStamp; s0 = r.x; moved = false; v = 0;
+        });
+        R.addEventListener('pointermove', e => {
+          if (e.pointerId !== id) return;
+          const dx = e.clientX - x0;
+          if (!moved && Math.abs(dx) > 6) { moved = true; r.drag = true; hold(r); R.classList.add('drag'); try { R.setPointerCapture(id); } catch (_) { /* the pointer already ended */ } }
+          if (!moved) return;
+          put(r, s0 + dx);
+          const dt = e.timeStamp - lt; if (dt > 0) v = 0.6 * v + 0.4 * ((e.clientX - lx) / dt) * 1000;
+          lx = e.clientX; lt = e.timeStamp;
+        });
+        const end = e => {
+          if (e.pointerId !== id) return;
+          id = null; r.drag = false; hold(r); R.classList.remove('drag');
+          if (!moved || e.timeStamp - lt > 90 || Math.abs(v) < 80) return;   // fling
+          let last = performance.now(); v = clamp(v, -2500, 2500);
+          const step = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; v *= Math.exp(-dt * 4); put(r, r.x + v * dt); if (Math.abs(v) > 15) r.raf = requestAnimationFrame(step); };
+          r.raf = requestAnimationFrame(step);
+        };
+        R.addEventListener('pointerup', end); R.addEventListener('pointercancel', end);
+        R.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+        R.addEventListener('wheel', e => {                                 // sideways trackpad swipe moves the row
+          if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+          e.preventDefault(); cancelAnimationFrame(r.raf); put(r, r.x - e.deltaX);
+        }, { passive: false });
+        R.addEventListener('dragstart', e => e.preventDefault());
+      });
+    }
+
+    /* full-size viewer */
+    const lb = $('#lb'), img = $('#lb-img'), cap = $('#lb-cap'), num = $('#lb-n');
+    const meta = items.map(f => ({ full: f.dataset.full, thumb: $('img', f).getAttribute('src'), alt: $('img', f).alt, cap: $('figcaption', f).innerHTML }));
+    let at = 0;
+    const load = src => new Promise(ok => { const im = new Image(); im.onload = im.onerror = () => ok(src); im.src = src; });
+    function show(i) {
+      const k = at = (i + meta.length) % meta.length, m = meta[k];
+      img.src = m.thumb; img.alt = m.alt; cap.innerHTML = m.cap; num.textContent = `${k + 1} / ${meta.length}`;
+      load(m.full).then(() => { if (at === k) img.src = m.full; });
+      [k + 1, k - 1].forEach(j => load(meta[(j + meta.length) % meta.length].full));
+    }
+    gal.addEventListener('click', e => {
+      const f = e.target.closest('.gal-item'); if (!f || !e.target.closest('button')) return;
+      show(+f.dataset.i); lb.showModal();
+    });
+    $('#lb-x').addEventListener('click', () => lb.close());
+    $('#lb-prev').addEventListener('click', () => show(at - 1));
+    $('#lb-next').addEventListener('click', () => show(at + 1));
+    lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'FIGURE') lb.close(); });
+    lb.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(at - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); show(at + 1); }
+    });
+    lb.addEventListener('wheel', e => e.preventDefault(), { passive: false }); // the page stays put behind it
+    let tx = null, ty = 0;                                                  // swipe (touch events, so pinch zoom still works)
+    lb.addEventListener('touchstart', e => { if (e.touches.length === 1 && (!window.visualViewport || visualViewport.scale < 1.05)) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; } else tx = null; }, { passive: true });
+    lb.addEventListener('touchend', e => {
+      if (tx === null || e.touches.length) return;
+      const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) show(at + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  })();
+
   let last = performance.now(), t = 0;
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
