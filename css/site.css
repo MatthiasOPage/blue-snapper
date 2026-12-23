@@ -504,7 +504,6 @@ html:has(.lb[open]) { overflow: hidden; }
 
 /* ------------------------------------------------------------------ footer */
 footer { margin-top: clamp(140px, 22vh, 260px); border-top: 1px solid var(--line); position: relative; overflow: hidden; }
-.wordmark { font-size: calc((min(100vw, var(--maxw)) - 2 * var(--pad)) / 6.9); font-weight: 700; letter-spacing: -.065em; line-height: .8; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .14); margin: clamp(50px, 8vh, 90px) 0 0 -.04em; user-select: none; }
 .foot { display: grid; grid-template-columns: 1.1fr 2fr; gap: 40px; padding: 48px 0 60px; font-size: 13.5px; color: var(--ink3); }
 .foot .brand { color: var(--ink); margin-bottom: 14px; }
 .foot h4 { font-family: var(--mono); font-weight: 400; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink2); margin: 0 0 12px; }
